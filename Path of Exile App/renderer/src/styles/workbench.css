@@ -268,9 +268,26 @@
 .revision-dialog strong { min-width: 0; overflow-wrap: anywhere; }
 .split-toggle[aria-pressed=true] { color: var(--accent); background: var(--selected); }
 .split-tools { background: var(--panel); color: var(--text-secondary); border-bottom: 1px solid var(--line); height: 41px; gap: 10px; padding-inline: var(--page-inset); }
-.split-tools { display: grid; grid-template-columns: minmax(0, calc(var(--left-size) - 100px)) auto auto minmax(0, 1fr) auto; }
+.split-tools { display: grid; grid-template-columns: minmax(0, calc(var(--left-size) - 94px)) auto auto minmax(0, 1fr) auto; }
 .split-tools .react-spring-select { max-width: 210px; }
-.split-tools .split-ratio { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.split-balance { display: flex; align-items: center; gap: 2px; }
+.split-balance > button { color: var(--text-secondary); }
+.split-balance > button[aria-pressed=true] { color: var(--accent); background: var(--selected); }
+.split-tools .split-ratio { padding-inline: 6px; gap: 7px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.split-meter {
+  display: grid; width: 38px; height: 18px; padding: 2px;
+  grid-template-columns: var(--left-size) 1fr;
+  border-radius: 3px; border: 1px solid var(--text-muted);
+}
+.split-meter i { background: var(--accent); border-radius: 1px; }
+.split-meter i:first-child { margin-right: 1px; }
+.split-meter i:last-child { margin-left: 1px; background: var(--text-secondary); }
+.split-preset-left, .split-preset-right { width: 20px; height: 16px; border-color: currentColor; }
+.split-preset-left { grid-template-columns: 2fr 1fr; }
+.split-preset-right { grid-template-columns: 1fr 2fr; }
+.split-preset-left i, .split-preset-right i:last-child { background: currentColor; }
+.split-preset-left i:last-child, .split-preset-right i:first-child { background: var(--line); }
+.split-ratio:hover .split-meter { border-color: var(--accent); }
 .split-tools .split-ratio:hover { color: var(--accent); }
 .split-tools .spring-dropdown select { background: var(--panel); border-color: transparent; }
 .split-tools .spring-dropdown select:hover { background: var(--raised); border-color: var(--line); }

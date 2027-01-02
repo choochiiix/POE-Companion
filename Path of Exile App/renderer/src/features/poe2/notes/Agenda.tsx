@@ -1,28 +1,16 @@
-import { Fragment, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { ArrowRight, BookMarked, Check, ListChecks, SearchIcon } from '@/components/ui/icons';
+import { ArrowLeft, ArrowRight, BookMarked, Check, ListChecks, SearchIcon } from '@/components/ui/icons';
 import { useLab } from '../intelligence/lab';
-import type { Note } from './types';
-import { inlineTokens, type Inline } from './reader-model';
-import { agendaNote, agendaMatches, changeAgendaTask, type AgendaNote, type AgendaTask } from './agenda-model';
+import type { Sources } from '../canvas/types';
+import type { Note, NoteLink } from './types';
+import { ReferenceDetail } from './InlineRef';
+import { NoteText } from './Reader';
+import { agendaNote, agendaMatches, changeAgendaTask, inTaskScope, taskCountLabel, type TaskScope, type AgendaNote, type AgendaTask } from './agenda-model';
 import './agenda-style.css';
-
-function TaskText({ tokens }: { tokens: Inline[] }) {
-  return <>{tokens.map((token, index) => {
-    let content: ReactNode;
-    if (token.kind === 'text') content = token.text;
-    else if (token.kind === 'code') content = <code>{token.text}</code>;
-    else if (token.kind === 'ref') content = <span className="agenda-inline-ref" title={'Reference: ' + token.text}>{token.text}</span>;
-    else if (token.kind === 'tag') content = <span className="agenda-inline-tag">#{token.text}</span>;
-    else if (token.kind === 'link') content = <a href={token.url} target="_blank" rel="noreferrer">{token.text}</a>;
-    else if (token.kind === 'strong') content = <strong><TaskText tokens={token.children}/></strong>;
-    else if (token.kind === 'em') content = <em><TaskText tokens={token.children}/></em>;
-    else if (token.kind === 'strike') content = <s><TaskText tokens={token.children}/></s>;
-    return <Fragment key={index}>{content}</Fragment>;
-  })}</>;
-}
 
 function NoteProgress({ done, total }: { done: number; total: number }) {
   return <div className="agenda-note-progress" aria-label={done + ' of ' + total + ' tasks completed'}>
@@ -30,16 +18,25 @@ function NoteProgress({ done, total }: { done: number; total: number }) {
   </div>;
 }
 
-type Props = { notes: Note[]; onOpen: (id: string) => void; onChange: (note: Note) => void };
-type Scope = 'open' | 'done' | 'all';
+type Props = { active: boolean; data: Sources; notes: Note[]; onOpen: (id: string) => void; onChange: (note: Note) => void };
 
-export function Agenda({ notes, onOpen, onChange }: Props) {
+export function Agenda({ active, data, notes, onOpen, onChange }: Props) {
   const lab = useLab();
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState('');
   const [build, setBuild] = useState('');
   const [noteId, setNoteId] = useState('');
-  const [scope, setScope] = useState<Scope>('open');
+  const [scope, setScope] = useState<TaskScope>('open');
+  const [trail, setTrail] = useState<NoteLink[]>([]);
+  const reference = trail.at(-1);
+  const detail = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!active) setTrail([]); }, [active]);
+  useEffect(() => {
+    if (reference && detail.current) {
+      detail.current.scrollTop = 0;
+      detail.current.focus();
+    }
+  }, [reference]);
   const [limit, setLimit] = useState(120);
   const cache = useRef(new Map<string, { body: string; row: AgendaNote }>());
   const builds = useMemo(() => new Map([...lab.entries, ...lab.checkpointEntries].map(entry => [entry.id, entry.name])), [lab.entries, lab.checkpointEntries]);
@@ -58,14 +55,20 @@ export function Agenda({ notes, onOpen, onChange }: Props) {
   const buildIds = useMemo(() => [...new Set(indexed.flatMap(row => row.note.buildId ? [row.note.buildId] : []))], [indexed]);
   const total = indexed.reduce((count, row) => count + row.tasks.length, 0);
   const done = indexed.reduce((count, row) => count + row.done, 0);
-  const percent = total ? Math.round(done / total * 100) : 0;
+  const percent = total ? done / total * 100 : 0;
   const filtered = useMemo(() => indexed.map(row => ({
     ...row,
     visible: row.tasks.filter(task => agendaMatches(row, task, query, tag, build, row.note.buildId ? builds.get(row.note.buildId) : undefined)),
   })).filter(row => row.visible.length), [indexed, query, tag, build, builds]);
+  const selectedNote = noteId ? indexed.find(row => row.note.id === noteId)?.note : undefined;
   const selected = noteId ? filtered.filter(row => row.note.id === noteId) : filtered;
   const selectedTasks = selected.flatMap(row => row.visible.map(task => ({ row, task })));
-  const visible = selectedTasks.filter(({ task }) => scope === 'all' || (scope === 'done' ? task.done : !task.done));
+  const completed = selectedTasks.filter(({ task }) => task.done).length;
+  const counts = { open: selectedTasks.length - completed, done: completed, all: selectedTasks.length };
+  const visible = selectedTasks.filter(({ task }) => inTaskScope(task, scope));
+  const byNote = filtered.map(({ note, visible }) => ({
+    note, count: visible.filter(task => inTaskScope(task, scope)).length,
+  }));
   const groups = new Map<string, { row: AgendaNote; tasks: AgendaTask[] }>();
   for (const item of visible.slice(0, limit)) {
     const group = groups.get(item.row.note.id) ?? { row: item.row, tasks: [] };
@@ -74,6 +77,19 @@ export function Agenda({ notes, onOpen, onChange }: Props) {
   }
 
   function resetPagination() { setLimit(120); }
+
+  function filterByTag(value: string) {
+    if (!tags.includes(value)) return;
+    setTag(value);
+    setNoteId('');
+    resetPagination();
+  }
+
+  function inspect(link: NoteLink) {
+    if (link.kind === 'note' && notes.some(note => note.id === link.sourceId)) onOpen(link.sourceId);
+    else if (link.kind === 'tag' && tags.includes(link.sourceId)) filterByTag(link.sourceId);
+    else setTrail([link]);
+  }
 
   function toggle(note: Note, task: AgendaTask) {
     const next = changeAgendaTask(note, task);
@@ -86,10 +102,24 @@ export function Agenda({ notes, onOpen, onChange }: Props) {
 
   return <section className="notes-agenda" aria-label="Notebook task agenda">
     <header className="agenda-heading">
-      <div><span>All notes</span><h2>Tasks</h2></div>
-      <div className="agenda-global-progress"><strong>{done}<small> / {total}</small></strong><span>Checked</span><i><b style={{ width: percent + '%' }}/></i></div>
-      <div className="agenda-stat"><strong>{total - done}</strong><span>Open tasks</span></div>
-      <div className="agenda-stat"><strong>{indexed.length}</strong><span>Notes with tasks</span></div>
+      <div className="agenda-meter" aria-hidden="true">
+        <svg viewBox="0 0 44 44" fill="none" strokeWidth="3">
+          <circle cx="22" cy="22" r="19" stroke="var(--control-border)"/>
+          <circle cx="22" cy="22" r="19" stroke="currentColor" strokeLinecap="round"
+            pathLength="100" strokeDasharray={percent + ' 100'} transform="rotate(-90 22 22)"/>
+        </svg>
+        {total && total === done ? <Check size={22}/> : <ListChecks size={21}/>}
+      </div>
+      <div>
+        <h2>{total ? total === done ? 'All tasks complete' : (total - done) + (total - done === 1 ? ' open task' : ' open tasks') : 'Tasks'}</h2>
+        <span>{done} of {total} complete · {indexed.length} {indexed.length === 1 ? 'note' : 'notes'}</span>
+      </div>
+      <div className="agenda-scope" role="group" aria-label="Task completion status">
+        {(['open','done','all'] as const).map(value => <Button key={value} size="sm" variant={scope === value ? 'secondary' : 'ghost'} aria-pressed={scope === value}
+          onClick={() => { setScope(value); resetPagination(); }}>
+          {value === 'open' ? 'Open' : value === 'done' ? 'Completed' : 'All'} <span>{counts[value]}</span>
+        </Button>)}
+      </div>
     </header>
 
     <div className="agenda-controls">
@@ -101,18 +131,21 @@ export function Agenda({ notes, onOpen, onChange }: Props) {
         <option value="">All builds</option>{indexed.some(row => !row.note.buildId) && <option value="__unlinked">Unlinked notes</option>}
         {buildIds.map(id => <option key={id} value={id}>{builds.get(id) ?? id}</option>)}
       </SpringSelect>
-      <div className="agenda-scope" role="group" aria-label="Task completion status">
-        {(['open','done','all'] as const).map(value => <Button key={value} size="sm" variant={scope === value ? 'secondary' : 'ghost'} aria-pressed={scope === value}
-          onClick={() => { setScope(value); resetPagination(); }}>{value === 'open' ? 'Open' : value === 'done' ? 'Completed' : 'All'}</Button>)}
-      </div>
+      {indexed.length > 1 && <div className="agenda-note-picker">
+        <SpringSelect aria-label="Filter tasks by note" value={noteId} onChange={event => { setNoteId(event.target.value); resetPagination(); }}>
+          <option value="" data-meta={taskCountLabel(byNote.reduce((n, row) => n + row.count, 0), scope)}>All matching notes</option>
+          {selectedNote && !selected.length && <option value={noteId} data-meta={taskCountLabel(0, scope)}>{selectedNote.title || 'Untitled note'}</option>}
+          {byNote.map(({ note, count }) => <option key={note.id} value={note.id} data-meta={taskCountLabel(count, scope)}>{note.title || 'Untitled note'}</option>)}
+        </SpringSelect>
+      </div>}
     </div>
 
-    <div className="agenda-layout">
+    <div className="agenda-layout" data-multiple={indexed.length > 1}>
       <aside className="agenda-notes" aria-label="Task notes">
         <header><BookMarked size={15} aria-hidden /><h3>By note</h3></header>
         <div className="agenda-note-list">
           <button type="button" className="agenda-note-nav" aria-current={!noteId ? 'true' : undefined} onClick={() => { setNoteId(''); resetPagination(); }}>
-            <span><strong>All matching notes</strong><small>{filtered.length} notes</small></span>
+            <span><strong>All matching notes</strong><small>{filtered.length} {filtered.length === 1 ? 'note' : 'notes'}</small></span>
             <ArrowRight size={14} aria-hidden />
           </button>
           {filtered.map(row => <button type="button" className="agenda-note-nav" key={row.note.id} aria-current={noteId === row.note.id ? 'true' : undefined}
@@ -124,19 +157,22 @@ export function Agenda({ notes, onOpen, onChange }: Props) {
       </aside>
 
       <div className="agenda-task-pane">
-        <header><span>{noteId ? selected[0]?.note.title ?? 'Selected note' : 'Matching tasks'}</span><small role="status">{visible.length} shown</small></header>
+        <header><span>{noteId ? selectedNote?.title || 'Selected note' : 'Matching tasks'}</span><small role="status">{Math.min(visible.length, limit)}{visible.length > limit && ' of ' + visible.length} shown</small></header>
         <div className="agenda-task-list">
-          {[...groups.values()].map(({ row, tasks }) => <section className="agenda-task-group" key={row.note.id}>
-            <header>
-              <div><h3>{row.note.title}</h3><small>{noteBuildName(row.note)}{row.tags.length ? ' · ' + row.tags.slice(0, 3).map(value => '#' + value).join(' ') : ''}</small></div>
-              <div><NoteProgress done={row.done} total={row.tasks.length}/><Button size="sm" variant="ghost" onClick={() => onOpen(row.note.id)}>Open note <ArrowRight size={12} aria-hidden /></Button></div>
-            </header>
-            {tasks.map(task => <article className="agenda-task-row" key={task.marker} data-done={task.done} style={{ '--agenda-depth': Math.min(task.depth, 4) } as CSSProperties}>
-              <input type="checkbox" checked={task.done} aria-label={(task.done ? 'Mark incomplete: ' : 'Mark complete: ') + (task.text || 'Untitled task').slice(0, 180)} onChange={() => toggle(row.note, task)}/>
-              <div>{task.heading && <small className="agenda-task-heading">{task.heading}</small>}<span className="agenda-task-text"><TaskText tokens={inlineTokens(task.text || 'Untitled task')}/></span></div>
-              {task.done && <Check size={15} className="agenda-done-icon" aria-hidden />}
-            </article>)}
-          </section>)}
+          {[...groups.values()].map(({ row, tasks }) => {
+            const context = { links: new Map(row.note.links.map(link => [link.alias, link])), data, onSelect: inspect, onTag: filterByTag };
+            return <section className="agenda-task-group" key={row.note.id}>
+              <header>
+                <div><h3>{row.note.title}</h3><small>{noteBuildName(row.note)}{row.tags.length ? ' · ' + row.tags.slice(0, 3).map(value => '#' + value).join(' ') : ''}</small></div>
+                <div><NoteProgress done={row.done} total={row.tasks.length}/><Button size="sm" variant="ghost" onClick={() => onOpen(row.note.id)}>Open note <ArrowRight size={12} aria-hidden /></Button></div>
+              </header>
+              {tasks.map(task => <article className="agenda-task-row" key={task.marker} data-done={task.done} style={{ '--agenda-depth': Math.min(task.depth, 4) } as CSSProperties}>
+                <input type="checkbox" checked={task.done} aria-label={(task.done ? 'Mark incomplete: ' : 'Mark complete: ') + (task.text || 'Untitled task').slice(0, 180)} onChange={() => toggle(row.note, task)}/>
+                <div>{task.heading && <small className="agenda-task-heading">{task.heading}</small>}<span className="agenda-task-text"><NoteText text={task.text || 'Untitled task'} context={context}/></span></div>
+                {task.done && <Check size={15} className="agenda-done-icon" aria-hidden />}
+              </article>)}
+            </section>;
+          })}
           {visible.length > limit && <Button variant="outline" onClick={() => setLimit(value => value + 120)} className="agenda-more">Show more of {visible.length} tasks</Button>}
           {!visible.length && <div className="agenda-empty"><ListChecks size={34} aria-hidden /><h3>{total ? 'No matching ' + (scope === 'open' ? 'open ' : scope === 'done' ? 'completed ' : '') + 'tasks' : 'No checklists yet'}</h3>
             <p>{total ? 'Adjust your search, filters or completion status.' : 'Add a Markdown task line such as - [ ] Prepare a support gem to any note.'}</p>
@@ -145,5 +181,18 @@ export function Agenda({ notes, onOpen, onChange }: Props) {
         </div>
       </div>
     </div>
+    <Dialog open={active && !!reference} onOpenChange={open => { if (!open) setTrail([]); }}>
+      <DialogContent className="agenda-reference" aria-describedby={undefined}
+        onOpenAutoFocus={event => { event.preventDefault(); detail.current?.focus(); }}>
+        <DialogHeader>
+          {trail.length > 1 && <Button variant="ghost" size="icon-sm" aria-label="Previous reference"
+            onClick={() => setTrail(old => old.slice(0, -1))}><ArrowLeft size={16}/></Button>}
+          <DialogTitle>Task reference</DialogTitle>
+        </DialogHeader>
+        <div className="agenda-reference-body" ref={detail} tabIndex={-1}>
+          {reference && <ReferenceDetail link={reference} data={data} onSelect={next => setTrail(old => [...old.slice(-39), next])}/>}
+        </div>
+      </DialogContent>
+    </Dialog>
   </section>;
 }

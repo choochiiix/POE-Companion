@@ -3,7 +3,7 @@ import { routes, type Route } from '@/App';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Archive, ArrowRight, BookMarked, CharacterIcon, Coins, Compass, CraftingIcon, CompendiumIcon,
+  Archive, ArrowDown, ArrowRight, ArrowUp, BookMarked, Tags, Zap, Quote, Skull, CharacterIcon, Coins, Compass, CraftingIcon, CompendiumIcon,
   ItemLibraryIcon, MarketIcon, SearchIcon, SettingsIcon, SkillsIcon, SkillTreeIcon, TheorycraftingIcon,
   LayoutDashboard, Star, CircleDot, Workflow, Dices, Target, Columns2, Gauge, Milestone, GitFork, ScanSearch, Shield, FlaskConical, GitCompareArrows, NotebookPen, ListChecks,
 } from '@/components/ui/icons';
@@ -12,7 +12,7 @@ import { availableEquipmentSlots, EQUIPMENT_SLOTS, getEquippedItem, normalizeCha
 import type { Build } from '../platform';
 import { Artwork } from '../Artwork';
 import { entry, basesFor, catalogSlice, categories, categoryForKind, type Hit, type CatalogCategory } from './index';
-import { marks, search, type Mark } from './search';
+import { marks, matchParts, normalize, search, type Mark } from './search';
 import { useLab } from '../intelligence/lab';
 import { downloadText } from '../ForeignTransfer';
 import { reveal } from './reveal';
@@ -88,7 +88,13 @@ function toolIcon(route?: string) {
   }
 }
 
+const glossaryIcons: Record<string, typeof Compass> = {
+  'Item tag': Tags, Ailment: Skull, Action: Zap, Buff: ArrowUp, Debuff: ArrowDown,
+  Flask: FlaskConical, 'Status effect': CircleDot, 'Active skill': SkillsIcon,
+};
+
 function resultIcon(hit: CommandHit) {
+  if (hit.glossary) return glossaryIcons[hit.glossary.category] ?? CompendiumIcon;
   if (hit.tool) {
     const icons: Partial<Record<Tool, typeof Compass>> = {
       draft: Dices, target: Target, targetTree: Target, compare: Columns2, projection: Gauge,
@@ -114,7 +120,7 @@ function HitArtwork({ hit }: { hit: CommandHit }) {
       kind={hit.gemKind ?? 'item'} />;
   }
   const Icon = resultIcon(hit);
-  return <span className="discovery-result-icon"><Icon size={17} aria-hidden /></span>;
+  return <span className="discovery-result-icon" data-category={hit.glossary?.category}><Icon size={17} aria-hidden /></span>;
 }
 
 // The gem index joins its tag labels and description in that order.
@@ -130,6 +136,41 @@ function resultDetail(hit: CommandHit) {
   const { labels, description } = gemText(hit);
   const tags = labels.filter(label => label !== 'grants active skill' && label !== 'Support');
   return tags.length ? tags.join(' · ') : description;
+}
+
+function resultCopy(hit: CommandHit, terms: string[]) {
+  const name = matchParts(hit.name, terms);
+  const title = normalize(hit.name);
+  const remaining = terms.filter(word => !title.includes(word));
+  const summary = resultDetail(hit) ?? '';
+  let detail = matchParts(summary, remaining, true);
+  if (remaining.length && detail.length === 1 && hit.info !== summary) {
+    const source = matchParts(hit.info, remaining, true);
+    if (source.length > 1) detail = source;
+  }
+  return { name, detail };
+}
+
+function highlighted(parts: string[]) {
+  return parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part);
+}
+
+function GlossaryPreview({ glossary, definition }: { glossary: NonNullable<Hit['glossary']>; definition: string }) {
+  return <>
+    <p className="discovery-info">{glossary.lead || definition}</p>
+    {glossary.facts && <dl className="discovery-facts" aria-label="Default values">
+      {glossary.facts.map(([label, value]) => <div key={label}>
+        <dt>{label}</dt><dd>{value}</dd>
+      </div>)}
+    </dl>}
+    {glossary.example && <aside className="discovery-example">
+      <Quote size={16} aria-hidden />
+      <div><strong>Example</strong><p>{glossary.example}</p></div>
+    </aside>}
+    {glossary.lead && definition !== glossary.lead && <details className="discovery-details">
+      <summary>Full definition</summary><p className="discovery-info">{definition}</p>
+    </details>}
+  </>;
 }
 
 function GemPreview({ hit }: { hit: Hit }) {
@@ -306,6 +347,10 @@ export default function Palette({ close, startRoute }: { close: () => void; star
     return result;
   }, [effectiveFilter, query, deferredQuery, tools, builds, rows, loaded, savedKeys, sections, startRoute, notebookResults, recentNotes]);
   const hits = useMemo(() => groups.flatMap(group => group.hits), [groups]);
+  const copy = useMemo(() => {
+    const terms = [...new Set([...deferredSpec.words, ...deferredSpec.tags.map(tag => '#' + tag)])];
+    return hits.map(hit => resultCopy(hit, terms));
+  }, [hits, deferredSpec]);
   const current = hits.find(hit => hit.key === selectedKey) ?? hits[0];
   useEffect(() => { previewBody.current?.scrollTo(0, 0); }, [current?.key]);
   useEffect(() => {
@@ -500,8 +545,8 @@ export default function Palette({ close, startRoute }: { close: () => void; star
                 onDoubleClick={() => open(hit)}>
                 <HitArtwork hit={hit} />
                 <span className="discovery-hit-copy">
-                  <strong>{hit.name}{!hit.tool && hit.kind !== 'Workspace' && <small> · {hit.gemKind === 'support' ? 'Support gem' : hit.kind}</small>}</strong>
-                  <span>{resultDetail(hit)}</span>
+                  <strong>{highlighted(copy[index].name)}{!hit.tool && hit.kind !== 'Workspace' && <small> · {hit.gemKind === 'support' ? 'Support gem' : hit.glossary?.category ?? hit.kind}</small>}</strong>
+                  <span>{highlighted(copy[index].detail)}</span>
                 </span>
                 {savedKeys.has(hit.key) && <Star size={14} className="discovery-star" aria-label="Bookmarked" />}
                 {actionLabel(hit) && <ArrowRight size={15} className="discovery-hit-arrow" aria-hidden />}
@@ -541,7 +586,7 @@ export default function Palette({ close, startRoute }: { close: () => void; star
             </Button>
             {!hasOwnHeading && <HitArtwork hit={current} />}
             <div className={hasOwnHeading ? 'sr-only' : undefined}>
-              <small>{current.tool ? toolGroup(current.route ?? '') : current.gemKind === 'support' ? 'Support gem' : current.gemKind === 'skill' ? 'Active skill' : current.kind}</small>
+              <small>{current.tool ? toolGroup(current.route ?? '') : current.gemKind === 'support' ? 'Support gem' : current.gemKind === 'skill' ? 'Active skill' : current.glossary?.category ?? current.kind}</small>
               <h2>{current.name}</h2>
             </div>
           </header>
@@ -556,6 +601,7 @@ export default function Palette({ close, startRoute }: { close: () => void; star
               : current.equipment
                 ? <EquipmentCard item={{ ...current.equipment }} source="Offline search"/>
                 : current.gemKind ? <GemPreview hit={current}/>
+                : current.glossary ? <GlossaryPreview key={'glossary:' + current.key} glossary={current.glossary} definition={current.info} />
                 : <p className="discovery-info">{current.info || 'Source record does not contain a description.'}</p>}
             {!current.tool && !current.notebook && current.kind !== 'Workspace' && <details key={current.key} className="discovery-details"><summary>Record identity</summary><small>{current.id}</small></details>}
             {current.kind === 'Modifier' && <details className="discovery-details">

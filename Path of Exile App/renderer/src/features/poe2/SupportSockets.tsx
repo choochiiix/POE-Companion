@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useMemo, useState, type RefObject } from 'react';
-import { ChevronDown, SearchIcon } from '@/components/ui/icons';
+import { BookOpen, ChevronDown, InfoIcon, SearchIcon, Sparkles } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Artwork } from './Artwork';
@@ -42,6 +42,19 @@ function AdditionalEffects({ extra }: Pick<ReturnType<typeof supportCard>, 'extr
   </div>);
 }
 
+function PreviewEffects({ lines, title = 'Effects', rules = false }: {
+  lines: string[];
+  title?: string;
+  rules?: boolean;
+}) {
+  if (!lines.length) return null;
+  const Icon = rules ? InfoIcon : Sparkles;
+  return <div className="preview-effects" data-rules={rules}>
+    <h4><Icon size={15} aria-hidden="true"/>{title}</h4>
+    <EffectRows lines={lines}/>
+  </div>;
+}
+
 function SupportPreview({ gem, card, expanded, group, conflict, onInspect }: {
   gem: SkillGem;
   onInspect: Props['onInspectSupport'];
@@ -52,6 +65,15 @@ function SupportPreview({ gem, card, expanded, group, conflict, onInspect }: {
 }) {
   const { effects, facts, extra } = card;
   const cost = facts.find(([label]) => label === 'Cost multiplier')?.[1];
+  const details = conflict ? facts : facts.filter(([label]) => label !== 'Cost multiplier');
+  // Only move explicit standalone rules. Preserve all other source lines verbatim.
+  const rules: string[] = [];
+  const modifiers: string[] = [];
+  for (const line of effects) {
+    const text = line.replace(/\s+/g, ' ').trim();
+    const isRule = /^(?:Counts |Supported \w+ (?:can only |cannot |can gain benefits for having up to ))/i.test(text);
+    (isRule ? rules : modifiers).push(line);
+  }
   return <details className="support-preview" name={group} open={expanded}
     onToggle={event => {
       const element = event.currentTarget;
@@ -70,12 +92,15 @@ function SupportPreview({ gem, card, expanded, group, conflict, onInspect }: {
     </summary>
     <div className="support-preview-copy">
       {conflict && <p>{conflict.reason}</p>}
-      {facts.length > 0 && <dl>{facts.map(([label, value]) =>
+      {details.length > 0 && <dl>{details.map(([label, value]) =>
         <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
-      {effects.length ? <EffectRows lines={effects}/>
+      {effects.length ? <PreviewEffects lines={modifiers}/>
         : <p>{gem.description || 'Direct modifier text unavailable in the source data.'}</p>}
-      <AdditionalEffects extra={extra}/>
-      <Button size="sm" variant="outline" onClick={() => onInspect(gem)}>View gem details</Button>
+      <PreviewEffects title="Limits & conditions" lines={rules} rules/>
+      {extra.map(part => <PreviewEffects key={part.name} title={part.name} lines={part.lines}/>)}
+      <Button size="sm" variant="outline" onClick={() => onInspect(gem)}>
+        <BookOpen size={15} aria-hidden="true"/>View gem details
+      </Button>
     </div>
   </details>;
 }

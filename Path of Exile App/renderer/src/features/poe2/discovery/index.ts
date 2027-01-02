@@ -17,6 +17,12 @@ export type Hit = {
   route?: string;
   icon?: string | null;
   gemKind?: 'skill' | 'support';
+  glossary?: {
+    category: string;
+    lead?: string;
+    facts?: [string, string][];
+    example?: string;
+  };
 };
 
 export function entry(kind: string, row: Row, route?: string, info = row.description ?? row.definition ?? row.stats?.join(' · ') ?? ''): Hit {
@@ -88,11 +94,25 @@ async function loadSlice(category: CatalogCategory): Promise<Hit[]> {
         fetchJson<{ entries: Row[] }>('/poe2/augments/index.json'),
         fetchJson<NonNullable<Poe2ReferenceData['catalog']>>('/poe2/items/items.json').catch(() => undefined),
         import('../compendium/library-model'),
+        import('../compendium/mechanics'),
       ]);
+      const { dictionaryEntries, plain } = results[3];
+      const { guides } = results[4];
       return [
         ...mechanics.map(mechanic => entry('Mechanic', mechanic, undefined, mechanic.summary)),
-        ...results[3].dictionaryEntries({ theory: results[0], catalog: results[2], issues: [] })
-          .filter(term => !term.internal).map(term => entry('Glossary', term, 'compendium', results[3].plain(term.definition))),
+        ...dictionaryEntries({ theory: results[0], catalog: results[2], issues: [] })
+          .filter(term => !term.internal).map((term): Hit => {
+            const guide = term.kind === 'keyword' ? guides[term.id.slice('keyword:'.length)] : undefined;
+            return {
+              ...entry('Glossary', term, 'compendium', plain(term.definition)),
+              glossary: {
+                category: term.category,
+                lead: guide && plain(guide.lead),
+                facts: guide?.facts?.map(([label, value]) => [plain(label), plain(value)]),
+                example: guide?.example && plain(guide.example),
+              },
+            };
+          }),
         ...results[1].entries.map(augment => entry('Augment', augment)),
       ];
     }

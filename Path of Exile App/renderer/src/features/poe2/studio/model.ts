@@ -118,10 +118,15 @@ export function starterGrant(source: Poe2CharacterClass, gem: SkillGem, weapon: 
   return { definition, statSet, skillPart: definition.statSets.indexOf(statSet) + 1 };
 }
 
+export function classStarterWeapon(source: Poe2CharacterClass, bases: readonly ItemRecord[]) {
+  const start = starts[source.name];
+  const candidate = bases.find(item => item.name === start?.weapon && item.allowedSlots.includes('main-hand'));
+  return starterWeapon(source, candidate) ? candidate : undefined;
+}
+
 export function startOptions(source: Poe2CharacterClass, gems: SkillGem[], items: Pick<ItemCatalogData, 'bases'>) {
   const start = starts[source.name];
-  const candidate = items.bases.find(item => item.name === start?.weapon && item.allowedSlots.includes('main-hand'));
-  const weapon = starterWeapon(source, candidate) ? candidate : undefined;
+  const weapon = classStarterWeapon(source, items.bases);
   const skills = weapon ? (start?.gems ?? []).flatMap(id => {
     const matches = gems.filter(row => row.id.endsWith('/SkillGem' + id) && row.kind === 'active' && row.selectable);
     const gem = matches.length === 1 ? matches[0] : undefined;

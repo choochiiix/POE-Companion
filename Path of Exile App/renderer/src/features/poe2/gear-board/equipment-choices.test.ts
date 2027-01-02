@@ -6,11 +6,11 @@ import { startWorkshop } from '../../../../../crafting-engine/poe2/session.ts';
 import { tierLabel } from '../../../../../crafting-engine/poe2/pool-inspection.ts';
 import { createDraft, designPreview, structuredSnapshot } from '../item-editor/item-bridge.ts';
 import { presetRoll } from '../item-editor/draft-lab-model.ts';
-import { equipmentPatch, getEquippedItem } from '../character-model.ts';
+import { type Poe2CharacterData, equipmentPatch, getEquippedItem } from '../character-model.ts';
 import { validateBuild } from '../platform.ts';
 import type { ItemCatalogData } from '../items-types.ts';
 import { availableFamilies, editableDesign, rollPreset, rollTiers, updateValue } from './custom-equipment.ts';
-import { choiceItem, effectLines, filterChoices, sourceRows } from './equipment-choices.ts';
+import { choiceItem, effectLines, equipmentTypes, filterChoices, levelGroups, sourceRows } from './equipment-choices.ts';
 import { workshopCopy } from './workshop-equipment.ts';
 
 const catalog: ItemCatalogData = JSON.parse(readFileSync(
@@ -18,6 +18,50 @@ const catalog: ItemCatalogData = JSON.parse(readFileSync(
 const data = { catalog: parseCatalog(catalog), sourceCatalog: catalog, augments: [] };
 const shield = catalog.bases.find(base => base.name === 'Splintered Tower Shield')!;
 const choices = sourceRows('off-hand', catalog.bases, catalog.uniques, [], [], false);
+
+test('empty main hands surface each class starter and keep Heist records searchable after weapons', () => {
+  const characters: Poe2CharacterData = JSON.parse(readFileSync(
+    new URL('../../../../public/poe2/character/classes.json', import.meta.url), 'utf8'));
+  const standard = sourceRows('main-hand', catalog.bases, [], [], [], false).Bases;
+  assert.equal(standard.length, catalog.bases.filter(row => row.allowedSlots.includes('main-hand')).length);
+  assert.equal(standard[0].starterClass, undefined);
+  assert.equal(standard[0].base?.dropLevel, 1);
+  const firstHeist = standard.findIndex(row => row.base?.itemClass.startsWith('HeistEquipment'));
+  assert.ok(firstHeist > 0 && standard.slice(firstHeist).every(row => row.base?.itemClass.startsWith('HeistEquipment')));
+  assert.ok(filterChoices(standard, 'Heist Test Weapon', '').length);
+  for (const character of characters.classes) {
+    const choices = sourceRows('main-hand', catalog.bases, [], [], [], false, character).Bases;
+    assert.equal(choices[0].starterClass, character.name);
+    assert.equal(choices.filter(row => row.starterClass).length, 1);
+    assert.equal(choices.length, standard.length);
+  }
+});
+
+test('level bands keep original order and use the next distinct requirement within these results', () => {
+  const sample = [11, 3, 6, 0, 6, 2].map((level, i) => ({ id: String(i), name: 'Weapon', detail: '', level }));
+  const groups = levelGroups(sample, 3);
+  assert.equal(groups.all, sample);
+  assert.deepEqual(groups.current.map(item => item.level), [3, 0, 2]);
+  assert.equal(groups.nextLevel, 6);
+  assert.deepEqual(groups.next.map(item => item.id), ['2', '4']);
+  assert.equal(levelGroups(sample, 11).nextLevel, undefined);
+  assert.deepEqual(levelGroups([], 1).next, []);
+});
+
+test('equipment type counts follow a search and the next threshold within each type', () => {
+  const main = sourceRows('main-hand', catalog.bases, catalog.uniques, [], [], false);
+  for (const source of [main.Bases, main.Uniques]) {
+    const matches = filterChoices(source, 'bow', '');
+    const types = equipmentTypes(matches, 1);
+    assert.equal(types[0].levels.all, matches);
+    assert.ok(types.some(type => type.name === 'Bow'));
+    for (const { name, levels } of types.slice(1)) {
+      const selected = filterChoices(source, 'bow', name);
+      assert.deepEqual(levels.all, selected);
+      assert.deepEqual(levels.next, levelGroups(selected, 1).next);
+    }
+  }
+});
 
 test('off hand lists every allowed normal base, prioritizes shields or quivers and searches beyond the first page', () => {
   const allowed = catalog.bases.filter(row => row.allowedSlots.includes('off-hand'));

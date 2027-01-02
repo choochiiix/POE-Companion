@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
@@ -6,7 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Check, NotebookPen } from '@/components/ui/icons';
 import { useLab } from '../intelligence/lab';
 import { readLiveNotebook, writeLiveNotebook } from './bridge';
-import { prepareQuickCapture, type CaptureDestination } from './quick-capture-model';
+import { notebookTags } from './indexing';
+import { captureTagChoices, prepareQuickCapture, type CaptureDestination } from './quick-capture-model';
 import type { LinkChoice, Notebook } from './types';
 import './quick-capture.css';
 
@@ -63,6 +64,8 @@ export function QuickCapture() {
   const isNew=destination==='new'||destination==='journal';
   const journal=destination==='journal';
   const selected=book.notes.find(note=>'append:'+note.id===destination);
+  const popular=useMemo(()=>notebookTags(book.notes),[book.notes]);
+  const tagChoices=captureTagChoices(tags,popular);
   const sorted=[...book.notes].sort((a,b)=>Number(b.id===book.activeId)-Number(a.id===book.activeId)||b.updated-a.updated);
   const valid=Boolean(body.trim()&&(isNew||selected));
 
@@ -115,6 +118,13 @@ export function QuickCapture() {
             onKeyDown={event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();save()}}}/></label>
           <small className="quick-capture-count">{body.length}/4000</small>
           <label>Tags<Input maxLength={500} value={tags} placeholder="#upgrade #next-session" onChange={event=>tag(event.target.value)}/></label>
+          {tagChoices.length>0&&<div className="quick-capture-tags" role="group" aria-label="Notebook tags">
+            {tagChoices.map(({name,count,selected,next})=><button key={name} type="button" aria-pressed={selected}
+              aria-label={'#'+name} disabled={next.length>500} onClick={()=>tag(next)}
+              title={'#'+name+' in '+count+(count===1?' note':' notes')}>
+              {selected&&<Check size={12} aria-hidden="true"/>}<span>#{name}</span>
+            </button>)}
+          </div>}
           <label>Destination<SpringSelect aria-label="Quick capture destination" value={destination} onChange={event=>{
             const next=event.target.value as CaptureDestination;choose(next);rename('');fail('');if(next==='journal')include(true);
           }}>

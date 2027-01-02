@@ -1,10 +1,11 @@
 import { useEffectEvent, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from 'react';
+import { Tooltip } from 'radix-ui';
 import { Button } from '@/components/ui/button';
-import { CloseIcon, Dices, Link2, Maximize, Plus, StickyNote, ZoomIn, ZoomOut, Workflow } from '@/components/ui/icons';
+import { ArrowDown, ArrowRight, CloseIcon, Dices, Maximize, Plus, StickyNote, ZoomIn, ZoomOut, Workflow } from '@/components/ui/icons';
 import { cardHeight, cardWidth, type Board, type BoardEdge, type BoardNode, type Sources, type Viewport } from './types';
 import { center, fit, toWorld, wire, zoomAt, type Point, type Size } from './geometry';
 import { groupMove, gridStep, marqueeIds, selectedEdge, selectionIds, selectCards, toggleCard, type Alignment, type Positions, type Selection } from './selection-layout';
-import { SourceCard } from './SourceCard';
+import { CardHeading, SourceCard } from './SourceCard';
 import { MiniMap } from './MiniMap';
 
 export type { Selection } from './selection-layout';
@@ -39,6 +40,12 @@ export function Stage({ board, data, selection, linking, marqueeMode, snapEnable
   const ids = selectionIds(selection);
   const selectedIds = new Set(ids);
   const activeEdge = selectedEdge(selection);
+  const [preview, setPreview] = useState<BoardEdge>();
+  const traced = preview && board.edges.includes(preview) ? preview : activeEdge;
+  const links = board.edges.flatMap(edge => {
+    const from = byId.get(edge.from), to = byId.get(edge.to);
+    return from && to ? [{ edge, from, to, path: wire(from, to), id: idFor(edge) }] : [];
+  });
   const focus = (x: number, y: number) => setView(v => ({
     ...v, x: size.width / 2 - x * v.zoom, y: size.height / 2 - y * v.zoom,
   }));
@@ -66,7 +73,22 @@ export function Stage({ board, data, selection, linking, marqueeMode, snapEnable
       if (v.x === previousFit.x && v.y === previousFit.y && v.zoom === previousFit.zoom) {
         return fit(board, next);
       }
-      return { ...v, x: v.x + (next.width - old.width) / 2, y: v.y + (next.height - old.height) / 2 };
+      const resized = { ...v, x: v.x + (next.width - old.width) / 2, y: v.y + (next.height - old.height) / 2 };
+      // Keep a visible selection in reach as the inspector takes space below the board.
+      if (next.height < old.height) {
+        const card = ids.length === 1 ? byId.get(ids[0]) : undefined;
+        const link = activeEdge && links.find(row => row.id === idFor(activeEdge));
+        const anchor = card ? card.y + cardHeight / 2 : link?.path.my;
+        if (anchor !== undefined) {
+          const before = v.y + anchor * v.zoom;
+          const after = resized.y + anchor * v.zoom;
+          const inset = Math.min(next.height / 2, card ? cardHeight * v.zoom / 2 + 16 : 28);
+          if (before >= 0 && before <= old.height) {
+            resized.y += Math.max(inset, Math.min(next.height - inset, after)) - after;
+          }
+        }
+      }
+      return resized;
     });
   });
   useLayoutEffect(() => {
@@ -184,30 +206,42 @@ export function Stage({ board, data, selection, linking, marqueeMode, snapEnable
     }}>
     <div className="canvas-world" style={{ transform: 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.zoom + ')' }}>
       <svg className="canvas-threads" width="1" height="1" aria-hidden>
-        {board.edges.map(edge => {
-          const source = byId.get(edge.from), target = byId.get(edge.to);
-          if (!source || !target) return null;
-          const path = wire(source, target);
-          const selected = activeEdge && idFor(activeEdge) === idFor(edge);
-          return <g key={idFor(edge)} data-active={!!selected || selectedIds.has(edge.from) || selectedIds.has(edge.to)}>
+        {links.map(({ edge, to, path, id }) => {
+          const active = traced ? idFor(traced) === id : selectedIds.has(edge.from) || selectedIds.has(edge.to);
+          return <g key={id} className="canvas-link" data-kind={to.kind} data-active={active}>
             <path d={path.d}/><circle cx={path.sx} cy={path.sy} r="3.5"/><circle cx={path.ex} cy={path.ey} r="4"/>
           </g>;
         })}
       </svg>
-      {board.edges.map(edge => {
-        const from = byId.get(edge.from), to = byId.get(edge.to);
-        if (!from || !to) return null;
-        const { mx, my } = wire(from, to);
-        const label = from.title + ' → ' + to.title;
-        return <button key={idFor(edge)} data-no-pan className="canvas-edge" style={{ left: mx, top: my }}
-          onFocus={e => {
-            if (e.currentTarget.matches(':focus-visible')) ensureVisible({ x: mx - cardWidth / 2, y: my - cardHeight / 2 });
-          }}
-          title={'View link · ' + label + (edge.label ? ' · ' + edge.label : '')} aria-label={'Inspect link ' + label}
-          aria-pressed={!!activeEdge && idFor(activeEdge) === idFor(edge)}
-          onClick={() => onSelect(edge)}><Link2 size={12}/> View</button>;
-      })}
+      <Tooltip.Provider delayDuration={160} skipDelayDuration={300}>
+        {links.map(({ edge, from, to, path: { mx, my }, id }) => {
+          const angle = Math.atan2(to.y - from.y, to.x - from.x);
+          const label = from.title + ' → ' + to.title;
+          return <Tooltip.Root key={id} onOpenChange={open => setPreview(current => open ? edge : current === edge ? undefined : current)}>
+            <Tooltip.Trigger asChild>
+              <button data-no-pan className="canvas-edge canvas-link" data-kind={to.kind}
+                style={{ left: mx, top: my, width: Math.min(52, Math.max(34, 30 / view.zoom)) }}
+                onFocus={e => {
+                  if (e.currentTarget.matches(':focus-visible')) ensureVisible({ x: mx - cardWidth / 2, y: my - cardHeight / 2 });
+                }}
+                aria-label={'Inspect link ' + label} aria-pressed={!!activeEdge && idFor(activeEdge) === id}
+                onClick={() => onSelect(edge)}>
+                <ArrowRight aria-hidden="true" style={{ transform: 'rotate(' + angle + 'rad)' }}/>
+              </button>
+            </Tooltip.Trigger>
+            <Tooltip.Portal>
+              <Tooltip.Content className="canvas-link-preview" side={size.width < 660 ? 'top' : 'right'} sideOffset={10} collisionPadding={12}
+                aria-label={edge.label || 'Unlabeled connection'}>
+                <CardHeading node={from} data={data} compact/>
+                <div><ArrowDown size={16} aria-hidden="true"/>{edge.label || 'Unlabeled connection'}</div>
+                <CardHeading node={to} data={data} compact/>
+              </Tooltip.Content>
+            </Tooltip.Portal>
+          </Tooltip.Root>;
+        })}
+      </Tooltip.Provider>
       {nodes.map(node => <div className="canvas-piece" key={node.id} data-kind={node.kind}
+        data-traced={traced?.from === node.id || traced?.to === node.id}
         data-selected={selectedIds.has(node.id)} data-marquee-preview={previewSelection?.includes(node.id) ?? false}
         data-armed={linking === node.id} data-moving={moving?.has(node.id) ?? false}
         style={{ left:node.x, top:node.y, width:cardWidth, height:cardHeight }}>

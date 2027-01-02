@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Item } from '@legacy/market/model.ts';
-import { displayPrice, priceLabel, uniqueFeed, uniquePrices } from './unique-price-model.ts';
+import { byPrice, comparablePrices, displayPrice, priceLabel, uniqueFeed, uniquePrices } from './unique-price-model.ts';
 
 const record = {
   name: 'Bramblejack',
@@ -98,4 +98,29 @@ test('unrelated results and missing, nonpositive or invalid observations stay un
     ),
     { primary: undefined, others: [] },
   );
+});
+
+test('price sorting compares raw values across orbs and leaves missing estimates last both ways', () => {
+  const prices = new Map([
+    ['cheap', { ...row, price: 1.001 }],
+    ['dear', { ...row, price: 1.002 }],
+    ['small', { ...row, price: 0.12 }],
+    ['unknown', { ...row, price: null }],
+  ]);
+  const values = comparablePrices(prices, [exalted, chaos]);
+  const sort = (direction: 1 | -1) => ['unknown', 'dear', 'none', 'cheap', 'small']
+    .map(id => ({ id })).sort(byPrice(values, direction)).map(item => item.id);
+  assert.deepEqual(sort(1), ['small', 'cheap', 'dear', 'unknown', 'none']);
+  assert.deepEqual(sort(-1), ['dear', 'cheap', 'small', 'unknown', 'none']);
+  assert.equal(comparablePrices(prices, []).has('small'), false);
+});
+
+test('different feed currencies share a comparison unit only with usable rates', () => {
+  const prices = new Map([
+    ['large', { ...row, price: 2 }],
+    ['small', { ...row, price: 100, primary: 'exalted' }],
+  ]);
+  const values = comparablePrices(prices, [exalted]);
+  assert.ok(values.get('small')! < values.get('large')!);
+  assert.equal(comparablePrices(prices, []).size, 1);
 });

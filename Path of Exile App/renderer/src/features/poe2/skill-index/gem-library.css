@@ -106,7 +106,6 @@
 .gem-library-search svg { position: absolute; left: 15px; top: 50%; translate: 0 -50%; color: var(--text-secondary); pointer-events: none; }
 .gem-library-search input { min-width: 0; padding-left: 29px; }
 .poe2-skill-browser .skill-finder { grid-area: filters; }
-.poe2-skill-browser .skill-finder-body { max-height: min(33dvh, 290px); }
 
 .poe2-skill-results {
   grid-area: results;
@@ -159,8 +158,6 @@
 @container gem-library (max-width: 410px) {
   .skill-classes button { gap: 6px; font-size: var(--text-xs); }
   .poe2-skill-result { padding: 6px 7px; gap: 7px; }
-  .poe2-skill-browser .skill-finder-grid { grid-template-columns: minmax(0, 1fr); }
-  .poe2-skill-browser .skill-finder > summary .skill-finder-hint { display: none; }
 }
 @container gem-library (max-width: 365px) {
   .skill-classes button { padding-inline: 4px; gap: 5px; }
@@ -177,7 +174,6 @@
   .has-sockets .skill-classes button:last-child { margin-top: 3px; }
   .has-sockets .skill-classes img, .has-sockets .skill-classes svg { width: 26px; }
   .has-sockets .poe2-skill-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .has-sockets .poe2-skill-browser:has(.skill-finder[open]) { height: 535px; }
 }
 @container workspace (max-width: 750px) {
   .poe2-skill-browser {
@@ -185,7 +181,6 @@
     grid-template-columns: clamp(max(121px, 8.5rem), 39%, 170px) minmax(0, 1fr);
     height: clamp(max(550px, 39rem), 66dvh, 640px);
   }
-  .poe2-skill-browser .skill-finder-body { max-height: 188px; }
   .skill-classes :is(img, svg) { width: min(7cqi, 29px); }
   .skill-classes button { padding-block: 1px; }
   .skill-classes button:has(svg) { line-height: 1.1; }
@@ -202,7 +197,4 @@
   .poe2-skills .skill-classes button[aria-pressed=true] { color: var(--accent); border-color: transparent; }
   .poe2-skills .skill-classes button:nth-last-child(2) { border-top-color: var(--line); }
   .poe2-skills .poe2-skill-result { min-height: 58px; padding: 7px 9px; gap: 10px; }
-  .poe2-skills .skill-finder:not([open]) { background: transparent; }
-  .poe2-skills .skill-finder > summary { color: var(--text-secondary); font-size: var(--text-xs); }
-  .poe2-skills .skill-finder > summary:hover { background: var(--raised); color: var(--text); }
 }

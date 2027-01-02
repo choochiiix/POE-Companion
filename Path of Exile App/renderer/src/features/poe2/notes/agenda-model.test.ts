@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { agendaMatches, agendaNote, agendaTasks, changeAgendaTask } from './agenda-model.ts';
+import { agendaMatches, agendaNote, agendaTasks, changeAgendaTask, inTaskScope, taskCountLabel } from './agenda-model.ts';
 import type { Note } from './types.ts';
 
 function note(body: string): Note {
@@ -29,4 +29,13 @@ test('agenda filters by title, task text, heading, note-level tags and linked bu
   assert.equal(agendaMatches(row, row.tasks[0], 'witch progression', '', 'variant-a', 'Witch'), true);
   assert.equal(agendaMatches(row, row.tasks[0], 'equip', '', '', 'Witch'), false);
   assert.equal(agendaMatches(row, row.tasks[0], '', '', '__unlinked'), false);
+});
+
+test('task counts reflect the current completion filter on the matching subset', () => {
+  const tasks = agendaTasks('- [ ] Check bow\n- [x] Compare rings\n- [ ] Check gloves');
+  const matches = tasks.filter(task => task.text.includes('Check'));
+  assert.equal(taskCountLabel(matches.filter(task => inTaskScope(task, 'open')).length, 'open'), '2 open');
+  assert.equal(taskCountLabel(matches.filter(task => inTaskScope(task, 'done')).length, 'done'), '0 completed');
+  assert.equal(taskCountLabel(tasks.filter(task => inTaskScope(task, 'all')).length, 'all'), '3 tasks');
+  assert.equal(taskCountLabel(1, 'all'), '1 task');
 });

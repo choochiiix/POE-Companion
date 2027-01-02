@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { ChevronLeft, ChevronRight } from '@/components/ui/icons';
 import { Artwork } from '../Artwork';
 import { AffixAtlas } from './AffixAtlas';
 import { focusSection } from '../tools';
@@ -13,7 +14,7 @@ import { candidateKey, candidateLines, initialScoutFilters, requirements, type C
 type Props = {
   catalog: ItemCatalogData;
   craftingData?: ItemData;
-  reveal?: number;
+  reveal?: { panel: 'filters' | 'shortlist' };
   selected?: ItemRecord;
   library: ItemFilters;
   filters: ScoutFilters;
@@ -29,14 +30,71 @@ function lines(value: ItemModLine[]): ReactNode {
   return value.length ? <ul>{value.map((line, index) => <li key={line.id + index}>{line.text || line.id}</li>)}</ul> : <span className="item-scout-muted">None listed</span>;
 }
 
+function ComparisonColumns({ scroll, total }: { scroll: RefObject<HTMLDivElement | null>; total: number }) {
+  const [range, setRange] = useState({ start: 0, end: 0, back: false, forward: false });
+  const stops = useRef<number[]>([]);
+  // Measure after the following sibling has attached its scroll ref.
+  useEffect(() => {
+    const view = scroll.current;
+    const table = view?.querySelector('table');
+    if (!view || !table) return;
+    function measure() {
+      if (!view || !table) return;
+      const [label, ...columns] = Array.from(table.tHead?.rows[0]?.cells ?? []);
+      if (!label || !columns.length) return;
+      const left = label.getBoundingClientRect().right;
+      const right = view.getBoundingClientRect().right;
+      const boxes = columns.map(cell => cell.getBoundingClientRect());
+      stops.current = boxes.map(box => view.scrollLeft + box.left - left);
+      const onScreen = boxes.flatMap((box, index) => {
+        const middle = (box.left + box.right) / 2;
+        return middle > left && middle < right ? [index + 1] : [];
+      });
+      const start = onScreen[0] ?? boxes.findIndex(box => box.right > left) + 1;
+      const end = onScreen.at(-1) ?? start;
+      const back = view.scrollLeft > 1;
+      const forward = view.scrollWidth - view.scrollLeft - view.clientWidth > 1;
+      setRange(old => old.start === start && old.end === end && old.back === back && old.forward === forward
+        ? old : { start, end, back, forward });
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(view);
+    observer.observe(table);
+    view.addEventListener('scroll', measure, { passive: true });
+    measure();
+    return () => {
+      observer.disconnect();
+      view.removeEventListener('scroll', measure);
+    };
+  }, [scroll, total]);
+
+  function move(direction: number) {
+    const view = scroll.current;
+    if (!view) return;
+    const positions = direction < 0 ? [...stops.current].reverse() : stops.current;
+    const target = positions.find(x => (x - view.scrollLeft) * direction > 1);
+    view.scrollLeft = target ?? (direction < 0 ? 0 : view.scrollWidth);
+  }
+
+  if (!range.back && !range.forward) return null;
+  return <div className="scout-column-nav" role="group" aria-label="Comparison columns">
+    <Button variant="outline" size="icon-sm" aria-label="Previous item column" disabled={!range.back}
+      onClick={() => move(-1)}><ChevronLeft size={16}/></Button>
+    <span role="status">{range.start}{range.end !== range.start && '\u2013' + range.end} of {total}</span>
+    <Button variant="outline" size="icon-sm" aria-label="Next item column" disabled={!range.forward}
+      onClick={() => move(1)}><ChevronRight size={16}/></Button>
+  </div>;
+}
+
 export function ItemScout({ catalog, craftingData, reveal, selected, library, filters, onLibrary, onFilters, saved, onSave, onInspect, onCraft }: Props) {
   const [panel, setPanel] = useState<'filters' | 'atlas' | 'shortlist'>();
   const open = panel === 'filters', atlas = panel === 'atlas', comparison = panel === 'shortlist';
   useEffect(() => {
     if (!reveal) return;
-    setPanel('filters');
-    focusSection('.item-scout-filters');
+    setPanel(reveal.panel);
+    focusSection(reveal.panel === 'shortlist' ? '.item-scout-compare' : '.item-scout-filters');
   }, [reveal]);
+  const comparisonScroll = useRef<HTMLDivElement>(null);
   const [differenceOnly, setDifferenceOnly] = useState(false);
   const [name, setName] = useState('');
   const [preset, setPreset] = useState('');
@@ -102,10 +160,11 @@ export function ItemScout({ catalog, craftingData, reveal, selected, library, fi
     {comparison && <div className="item-scout-compare">
       {saved.candidates.length > candidates.length && <p role="status">{saved.candidates.length - candidates.length} saved targets are missing from this catalog. <Button size="sm" variant="outline" onClick={() => onSave({ ...saved, candidates: candidates.map(entry => entry.candidate) })}>Remove unavailable targets</Button></p>}
       {candidates.length ? <>
-        <div className="item-scout-actions"><label className="item-scout-checkbox"><input type="checkbox" checked={differenceOnly} onChange={event => setDifferenceOnly(event.target.checked)}/> Differences only</label>
+        <div className="scout-compare-controls"><label className="item-scout-checkbox"><input type="checkbox" checked={differenceOnly} onChange={event => setDifferenceOnly(event.target.checked)}/> Differences only</label>
           <span className="item-scout-muted">Raw catalog values, requirements and modifier text</span>
+          <ComparisonColumns scroll={comparisonScroll} total={candidates.length}/>
         </div>
-        <div className="item-scout-table-scroll" tabIndex={0} role="region" aria-label="Scrollable shortlisted item comparison">
+        <div ref={comparisonScroll} className="item-scout-table-scroll" tabIndex={0} role="region" aria-label="Scrollable shortlisted item comparison">
           <table className="item-scout-table">
             <thead><tr><th scope="col">Source record</th>{candidates.map(({ item, candidate }) => <th scope="col" key={candidateKey(candidate)}>
               <div className="item-scout-candidate"><Artwork kind="item" src={item.icon} name={item.name}/>

@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { ArrowRight, ChevronDown, Gem, Plus, RotateCcw, SearchIcon } from '@/components/ui/icons';
+import { ArrowRight, ChevronDown, CircleAlert, Gem, Plus, RotateCcw, SearchIcon } from '@/components/ui/icons';
 import { Artwork } from '../Artwork';
+import { EffectText } from '../GemEffects';
 import { useLab } from '../intelligence/lab';
 import { getEquippedItem } from '../character-model';
 import { grantOptions } from '../canvas/materialize-model';
@@ -143,54 +144,60 @@ function Row({ row, onTry, source, compact }: {
             : link.reasons[0]);
   const evidence = fit ? row.evidence[0] : undefined;
   const warning = fit ? row.tradeoffs[0] : undefined;
-  const conditions = [...new Set([...row.conditional, ...row.tradeoffs])].filter(
-    line => !compact || line !== warning,
-  );
-  // Keep each source line once when it is already visible in the compact summary.
-  const extraLines = compact
-    ? row.lines.filter(line => line !== evidence && line !== warning && line !== info)
-    : row.lines;
+  // A condition can also be a source line. Keep each line in its most specific section.
+  const visible = new Set([evidence, warning, info]);
+  const unique = (lines: string[]) => lines.filter(line => {
+    if (!line || visible.has(line)) return false;
+    visible.add(line);
+    return true;
+  });
+  const conflicts = unique(row.conflicts);
+  const inactive = unique(row.inactive);
+  const conditions = unique([...row.conditional, ...row.tradeoffs]);
+  const modifiers = unique(row.lines);
+  const checks = status === 'disabled' || status === 'linked' ? [] : unique(link.reasons);
+  const sections = [
+    { title: 'Gem effects', lines: modifiers },
+    { title: 'Conflicts', lines: conflicts, tone: 'ca-danger' },
+    { title: 'Inactive or already covered', lines: inactive },
+    { title: 'Conditions and trade-offs', lines: conditions, tone: 'ca-warn' },
+    { title: 'Link checks', lines: checks },
+  ];
   return (
     <article data-role={role} data-status={status}>
       {art(support)}
       <div className="ca-row">
         <header>
           <strong>{support.name}</strong>
-          <small>
+          <small className="ca-role">
             {!fit ? statusLabel[status] : roleLabels[role]}
-            {row.multiplier != null ? ' · ' + row.multiplier + '% cost' : ''}
+            {row.multiplier != null && <span className="ca-cost">{row.multiplier}% cost</span>}
           </small>
         </header>
         {(!compact || !evidence) && <p>{info}</p>}
-        {evidence && <p className="ca-source">{evidence}</p>}
-        {warning && <p className="ca-warn">{warning}</p>}
+        {evidence && (compact || evidence !== info) && <p className="ca-source"><EffectText text={evidence}/></p>}
+        {warning && <p className="ca-warn ca-tradeoff">
+          <CircleAlert size={14} aria-hidden="true"/><span><span className="sr-only">Trade-off: </span><EffectText text={warning}/></span>
+        </p>}
         <details>
           <summary>
             {row.conditional.length || row.inactive.length
               ? 'Conditions and source'
               : compact ? (fit ? 'Why it works' : 'Source and checks') : 'View source and checks'}
           </summary>
-          <div className="ca-detail">
-            <p>
+          <div className="ca-detail ca-support-detail">
+            <p className="ca-tier">
               {support.craftingLevel ? 'Tier ' + support.craftingLevel : 'Special · untiered'}
               {source ? ' · Listed by the skill source' : ''} · {statusLabel[status]}
             </p>
             {compact && evidence && info !== evidence && <p>{info}</p>}
-            <Lines lines={extraLines} />
-            {!!row.conflicts.length && (
-              <div className="ca-danger">
-                <Lines lines={row.conflicts} />
+            {sections.map(({ title, lines, tone }) => lines.length > 0 && (
+              <div key={title} className={tone}>
+                <b>{title}</b>
+                <ul>{lines.map(line => <li key={line}><EffectText text={line}/></li>)}</ul>
               </div>
-            )}
-            {!!row.inactive.length && (
-              <>
-                <b>Inactive or already covered</b>
-                <Lines lines={row.inactive} />
-              </>
-            )}
-            {!!conditions.length && <div className="ca-warn"><Lines lines={conditions} /></div>}
-            {status !== 'disabled' && status !== 'linked' && <Lines lines={link.reasons} />}
-            <small>{support.id}</small>
+            ))}
+            <small className="ca-record">Source ID <code>{support.id}</code></small>
           </div>
         </details>
       </div>

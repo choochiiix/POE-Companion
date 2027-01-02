@@ -15,6 +15,7 @@ import { QueryTools, moveInGallery } from './catalog/QueryTools';
 import { Artwork } from './Artwork';
 import { CatalogEmblem } from './CatalogEmblem';
 import { EquipmentCard } from './EquipmentCard';
+import { byPrice, comparablePrices } from './market/unique-price-model';
 import { UniquePrice } from './market/UniquePrice';
 import { UniqueCardPrice, useUniqueCardPrices } from './market/UniqueCardPrice';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -43,6 +44,8 @@ import { readSave, writeSave } from '@/adapters/storage';
 import { sendToNotes } from './notes/send';
 import './items.css';
 
+const priceOrders = ['Price ↑', 'Price ↓'] as const;
+type LibraryOrder = CatalogOrder | typeof priceOrders[number];
 const PAGE_SIZE = 54;
 const SCOUT_KEY = 'poe-companion.item-scout.v1';
 
@@ -74,7 +77,7 @@ export default function Items({ build, patch, active }: Props) {
   useItemDataDemand(active);
   const { data, catalog, catalogError: loadError, retry: retryItems, mode, show, draft, start, revision, onDirty, updated } = useItems();
   const decisionPlan = useDecisionPlan();
-  const [scoutReveal, setScoutReveal] = useState(0);
+  const [scoutReveal, setScoutReveal] = useState<{ panel: 'filters' | 'shortlist' }>();
   useTool('scout', () => {
     show('Library');
     setToolsOpen(true);
@@ -84,7 +87,7 @@ export default function Items({ build, patch, active }: Props) {
       setSelectedId(decisionPlan.baseId);
       setTargetSlot(decisionPlan.slot);
       focusSection('.decision-match');
-    } else setScoutReveal(value => value + 1);
+    } else setScoutReveal({ panel: 'filters' });
   }, active && !!catalog);
   const [vaultFocus, setVaultFocus] = useState<{ id: string }>();
   useTool('loadout', () => {
@@ -102,10 +105,11 @@ export default function Items({ build, patch, active }: Props) {
   const [editing, setEditing] = useState(false);
   if (mode === 'Rare Editor' && !editing) setEditing(true);
   const [help, setHelp] = useState(false);
-  const [order, setOrder] = useState<CatalogOrder>('Catalog order');
+  const [order, setOrder] = useState<LibraryOrder>('Catalog order');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [sortViewOpen, setSortViewOpen] = useState(false);
+  const compareRef = useRef<HTMLButtonElement>(null);
   const toolsRef = useRef<HTMLButtonElement>(null);
   const filtersRef = useRef<HTMLButtonElement>(null);
   const viewRef = useRef<HTMLDetailsElement>(null);
@@ -173,15 +177,26 @@ export default function Items({ build, patch, active }: Props) {
     }
     return ids;
   }, [build]);
-  const { results: filtered, variants: matchingVariants } = useMemo(() => {
+  const catalogOrder = order === 'Price ↑' || order === 'Price ↓' ? 'Catalog order' : order;
+  const priceOrder = filters.mode === 'unique' && (order === 'Price ↑' || order === 'Price ↓') ? order : null;
+  const { results: matches, variants: matchingVariants, preview: previewModifier } = useMemo(() => {
     const basic = filterItems(source, plan.advanced ? { ...filters, search: '' } : filters);
     const withScout = scoutItems(basic, scout, linkedModIndex);
     return searchCatalog(withScout, plan, {
       equipped: worn,
       shortlisted: new Set(scoutSave.candidates.map(candidate => candidate.id)),
       scoutTerms: scout.source === 'item' ? scout.modifiers.toLowerCase().split(',').map(s => s.trim()).filter(Boolean) : [],
-    }, order);
-  }, [source, filters, plan, scout, linkedModIndex, worn, scoutSave.candidates, order]);
+    }, catalogOrder);
+  }, [source, filters, plan, scout, linkedModIndex, worn, scoutSave.candidates, catalogOrder]);
+  const priceCandidates = useMemo(() => priceOrder ? matches : matches.slice(0, limit), [matches, limit, priceOrder]);
+  const { prices: cardPrices, rates: cardRates } = useUniqueCardPrices(
+    priceCandidates, source, active && mode === 'Library' && filters.mode === 'unique',
+  );
+  const values = useMemo(() => priceOrder && comparablePrices(cardPrices, cardRates), [priceOrder, cardPrices, cardRates]);
+  const filtered = useMemo(() => values
+    ? [...matches].sort(byPrice(values, priceOrder === 'Price ↑' ? 1 : -1))
+    : matches, [matches, values, priceOrder]);
+  const pageItems = filtered.slice(0, limit);
   const item = filtered.find(record => record.id === selectedId) ?? filtered[0];
   function resultVariant(record: ItemRecord) {
     const matches = matchingVariants.get(record.id);
@@ -205,15 +220,18 @@ export default function Items({ build, patch, active }: Props) {
   }, [source]);
   const rarities = [...new Set(source.map(record => record.rarity).filter(Boolean))].sort();
   const tags = [...new Set(source.flatMap(record => record.tags).filter(Boolean))].sort();
-  const pageItems = useMemo(() => filtered.slice(0, limit), [filtered, limit]);
-  const { prices: cardPrices, rates: cardRates } = useUniqueCardPrices(
-    pageItems, source, active && mode === 'Library' && filters.mode === 'unique',
-  );
   const linkedMods = item?.modPoolLinks?.map(link => ({ link, mod: catalog?.mods.find(entry => entry.id === link.id) })) ?? [];
   const visibleMods = linkedMods.filter(({ link, mod }) =>
     (poolType === 'all' || link.affixType === poolType) &&
     (!poolSearch.trim() || `${link.id} ${link.family} ${mod?.name ?? ''} ${mod?.text ?? ''}`.toLowerCase().includes(poolSearch.trim().toLowerCase())),
   );
+  const picks = useMemo(() => {
+    if (!catalog || !scoutSave.candidates.length) return [];
+    return scoutSave.candidates.flatMap(candidate => {
+      const record = catalog.uniques.find(row => row.id === candidate.id) ?? catalog.bases.find(row => row.id === candidate.id);
+      return record ? [{ record, candidate }] : [];
+    });
+  }, [scoutSave.candidates, catalog]);
   const shortlistCandidate = item ? { id: item.id, variantId: itemVariantId } : undefined;
   const shortlisted = !!shortlistCandidate && scoutSave.candidates.some(candidate => candidateKey(candidate) === candidateKey(shortlistCandidate));
   const availableSlots = item?.allowedSlots ?? [];
@@ -467,7 +485,9 @@ export default function Items({ build, patch, active }: Props) {
     } else if (toolsOpen) {
       event.preventDefault();
       setToolsOpen(false);
-      toolsRef.current?.focus();
+      const trigger = scoutReveal?.panel === 'shortlist' ? compareRef.current : null;
+      (trigger ?? toolsRef.current)?.focus();
+      setScoutReveal(undefined);
     }
   }}>
     <header className="poe2-items-page-header">
@@ -476,10 +496,25 @@ export default function Items({ build, patch, active }: Props) {
           {mode === 'Item Vault' && <small> · {vault.entries.length}/100</small>}
         </h1>
       </div>
+      {mode === 'Library' && data && catalog && scoutSave.candidates.length > 0 &&
+        <Button ref={compareRef} variant="outline" className="catalog-compare" aria-controls="item-tools"
+          aria-label={`Compare shortlist, ${scoutSave.candidates.length} of 8 saved`}
+          onClick={() => {
+            setToolsOpen(true);
+            setScoutReveal({ panel: 'shortlist' });
+          }}>
+          <span className="catalog-picks" aria-hidden="true">
+            {picks.slice(0, 3).map(({ record, candidate }) =>
+              <Artwork key={candidateKey(candidate)} kind="item" src={record.icon} name={record.name}/>)}
+          </span>
+          <Star size={14} aria-hidden="true"/>
+          <span>Compare</span>
+          <span className="catalog-pick-count">{scoutSave.candidates.length}/8</span>
+        </Button>}
       <div className="poe2-items-header-actions">
         {mode === 'Library' && <PasteItem build={build}/>}
         <Button ref={toolsRef} variant="outline" aria-label="Item tools" aria-controls="item-tools"
-          aria-expanded={toolsOpen} onClick={() => setToolsOpen(value => !value)}>
+          aria-expanded={toolsOpen} onClick={() => { setScoutReveal(undefined); setToolsOpen(value => !value); }}>
           Tools <ChevronDown size={14} aria-hidden="true"/>
         </Button>
       </div>
@@ -597,12 +632,15 @@ export default function Items({ build, patch, active }: Props) {
                 </Select>
               </label>
               <details className="poe2-items-menu poe2-items-view-menu" ref={viewRef} open={sortViewOpen}>
-                <summary onClick={event => { event.preventDefault(); setSortViewOpen(value => !value); }}>Sort &amp; view <ChevronDown size={14} aria-hidden="true"/></summary>
+                <summary onClick={event => { event.preventDefault(); setSortViewOpen(value => !value); }} aria-label="Sort & view">{priceOrder ?? 'Sort & view'} <ChevronDown size={14} aria-hidden="true"/></summary>
                 {sortViewOpen && <div className="poe2-items-view-popover">
-                  <label>Sort items<Select aria-label="Sort items" value={order}
-                    onChange={event => { setOrder(event.target.value as CatalogOrder); setLimit(PAGE_SIZE); setSelectedId(''); }}>
-                    {orders.map(value => <option key={value} value={value}>{value}</option>)}
+                  <label>Sort items<Select aria-label="Sort items" value={priceOrder ?? catalogOrder}
+                    onChange={event => { setOrder(event.target.value as LibraryOrder); setLimit(PAGE_SIZE); setSelectedId(''); }}>
+                    {(filters.mode === 'unique' ? [...orders, ...priceOrders] : orders).map(value => <option key={value} value={value}>{value}</option>)}
                   </Select></label>
+                  {values && <small role="status">{values.size
+                    ? 'Items without comparable prices appear last.'
+                    : 'No comparable prices cached for these items.'}</small>}
                   <div role="group" aria-label="Catalog display">
                     <Button size="xs" variant={display === 'art' ? 'default' : 'outline'} aria-pressed={display === 'art'} onClick={() => setDisplay('art')}><Columns2 size={14} aria-hidden="true"/>Gallery</Button>
                     <Button size="xs" variant={display === 'list' ? 'default' : 'outline'} aria-pressed={display === 'list'} onClick={() => setDisplay('list')}><ListChecks size={14} aria-hidden="true"/>List</Button>
@@ -623,7 +661,9 @@ export default function Items({ build, patch, active }: Props) {
           </div>}
           {filtered.length ? <div className="poe2-item-grid" data-display={display} key={JSON.stringify(filters)}>
             {pageItems.map((record, index) => {
-              const pinned = scoutSave.candidates.some(row => row.id === record.id && row.variantId === resultVariant(record));
+              const version = resultVariant(record);
+              const pinned = scoutSave.candidates.some(row => row.id === record.id && row.variantId === version);
+              const preview = previewModifier(record, version);
               return <article className={`poe2-item-card${record.id === item?.id ? ' is-selected' : ''}`} data-rarity={record.rarity} key={record.id}>
               <button className="poe2-item-card-select" type="button" aria-pressed={record.id === item?.id}
                 title="Arrow keys to inspect · Enter for actions · S to shortlist" aria-keyshortcuts="S"
@@ -640,6 +680,9 @@ export default function Items({ build, patch, active }: Props) {
                 <span className="poe2-item-card-copy">
                   <strong>{record.name}</strong>
                   <CatalogKind record={record}/>
+                  {preview && <span className="catalog-card-effect" title={preview.join('')}>
+                    {preview.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part)}
+                  </span>}
                 </span>
                 <span className="poe2-item-card-foot">
                   {cardPrices.has(record.id) && <UniqueCardPrice row={cardPrices.get(record.id)} rates={cardRates}/>}

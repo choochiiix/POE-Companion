@@ -30,3 +30,21 @@
 .spring-dropdown-empty { padding: 12px 8px; text-align: center; color: var(--text-muted); font-size: var(--text-xs); }
 .spring-dropdown select[aria-expanded=true] { border-color: var(--accent); }
 .spring-dropdown select[aria-expanded=true] ~ .spring-dropdown-chevron { color: var(--accent); }
+
+.spring-dropdown-count {
+  position: absolute;
+  inset-inline-end: 15px;
+  top: 14px;
+  line-height: 18px;
+  pointer-events: none;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.spring-dropdown-option mark {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-radius: 2px;
+  font-weight: 650;
+}
+.spring-dropdown-option[aria-disabled=true] mark { color: inherit; background: none; }

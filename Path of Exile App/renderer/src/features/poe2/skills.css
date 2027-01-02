@@ -120,7 +120,9 @@
 
 .skills-experiment-tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .skills-experiment-tools .link-studio-trigger { flex: 1 1 auto; color: var(--accent); }
-.dialog-content.gem-progression-dialog { width: min(930px, calc(100vw - 24px)); }
+.skill-panel-heading .progression-trigger { color: var(--accent); gap: 5px; }
+.poe2-skill-detail > .skill-panel-heading { flex-wrap: wrap; }
+.dialog-content.experiment-dialog.gem-progression-dialog { width: min(930px, calc(100vw - 24px)); }
 .gem-progression-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) repeat(2, minmax(80px, .4fr)); gap: 8px; padding: 10px 0; }
 .gem-progression-controls label { display: grid; gap: 3px; min-width: 0; color: var(--text-secondary); font-size: 12px; }
 .progression-chart-heading { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
@@ -135,9 +137,39 @@
 .progression-point { fill: var(--accent); stroke: var(--bg); stroke-width: 1; }
 .progression-marker { stroke: var(--rare); stroke-dasharray: 4 3; opacity: .9; }
 .progression-marker.marker-1 { stroke: var(--accent); stroke-dasharray: 2 3; }
-.progression-legend { color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; justify-content: center; }
-.progression-legend i { display: inline-block; width: 14px; border-top: 2px dashed var(--rare); vertical-align: middle; }
-.progression-legend span:nth-child(2) i { border-color: var(--accent); }
+.progression-scrub, .progression-scrub [role=group], .progression-scrub button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.progression-scrub {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  padding: 3px;
+}
+.progression-scrub button {
+  --marker: var(--rare);
+  color: var(--marker);
+  font-weight: 650;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  min-height: 34px;
+  cursor: pointer;
+  padding: 4px 10px;
+}
+.progression-scrub button:last-child { --marker: var(--accent); }
+.progression-scrub button strong { color: var(--text); font-weight: 550; }
+.progression-scrub button i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.progression-scrub button:is(:hover, [aria-pressed=true]) {
+  border-color: var(--marker);
+  background: color-mix(in srgb, var(--marker) 12%, transparent);
+}
+.progression-surface { cursor: crosshair; touch-action: pan-y; user-select: none; }
+.progression-surface svg { touch-action: pan-y; }
+.progression-cursor { fill: var(--bg); stroke: var(--text); stroke-width: 2.5; }
+.progression-legend { color: var(--text-secondary); font-size: 12px; text-align: center; padding: 4px; }
 .progression-comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, .45fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
 .progression-level-card, .progression-delta { background: var(--bg); border: 1px solid var(--line); border-radius: var(--panel-radius, 6px); padding: 10px; min-width: 0; }
 .progression-level-card header { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
@@ -169,8 +201,10 @@
   .gem-progression-controls label:nth-child(-n+2) { grid-column: 1 / -1; }
   .progression-comparison { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .progression-delta { grid-row: 2; grid-column: 1 / -1; }
-  .gem-progression-plot { overflow-x: auto; }
-  .gem-progression-plot svg { min-width: 390px; }
+  .gem-progression-plot svg text { font-size: 18px; }
+  .progression-scrub { justify-content: center; }
+  .progression-level-card dl div { display: grid; gap: 1px; }
+  .progression-level-card dd { text-align: left; }
 }
 
 .link-ab-comparison { display: grid; gap: 6px; padding: 7px; border: 1px solid var(--line); border-radius: var(--control-radius, 4px); background: var(--raised); font-size: 12px; }

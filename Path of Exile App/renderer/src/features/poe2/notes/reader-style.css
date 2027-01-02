@@ -58,3 +58,67 @@
 .notes-reader-empty { border: 1px dashed var(--divider); border-radius: var(--panel-radius); padding: 20px; color: var(--text-secondary); }
 .notes-reader-empty p { margin: 0 0 5px; font-weight: 600; }
 .notes-reader-empty small { color: var(--text-muted); }
+
+.note-guide {
+  position: sticky;
+  top: -1px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-block: 4px;
+  margin: 0 0 12px;
+  background: var(--panel);
+  border-block: 1px solid var(--divider);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 550;
+}
+.note-guide button, .note-outline button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 7px;
+  min-height: 30px;
+  cursor: pointer;
+  border-radius: var(--control-radius);
+}
+.note-guide svg, .note-progress span { color: var(--accent); }
+.note-guide button:enabled:hover, .note-guide [data-state=open], .note-outline button:is(:hover,:focus-visible) {
+  color: var(--text);
+  background: var(--selected);
+}
+.note-guide .note-progress { margin-left: auto; font-variant-numeric: tabular-nums; }
+.note-progress:disabled { cursor: default; color: var(--success); }
+.note-progress progress {
+  appearance: none;
+  width: clamp(36px, 7cqi, 92px);
+  height: 6px;
+  border: 0;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.note-progress progress::-webkit-progress-bar { background: var(--line); }
+.note-progress progress::-webkit-progress-value { background: var(--accent); }
+.note-progress span { margin-left: 5px; }
+.note-outline {
+  z-index: 110;
+  width: min(330px, calc(100vw - 24px));
+  max-height: min(45dvh, var(--radix-popover-content-available-height));
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  box-shadow: 0 8px 28px #0006;
+}
+.note-outline button { width: 100%; text-align: left; overflow-wrap: anywhere; line-height: 1.4; padding-block: 9px; }
+.note-outline small { color: var(--accent); font-variant-numeric: tabular-nums; min-width: 2ch; }
+.note-guide button:focus-visible, .note-outline button:focus-visible, .notes-reader > [data-level]:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -1px;
+}
+.journal-reading:has(.note-guide) { scroll-padding-top: 50px; }

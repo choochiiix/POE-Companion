@@ -1,8 +1,10 @@
 import { levelPassiveAllowance } from './progression-evidence.ts';
 import { fitWheel, focusBranch, layoutTree } from './tree-layout';
+import { AscendancyBrowser } from './AscendancyBrowser';
+import { TreeOverview, syncOverview } from './TreeOverview';
 import { useBranchArt } from './useBranchArt';
 import { useTreePointer } from './useTreePointer';
-import { ChevronDown, ChevronRight, CloseIcon, Ellipsis, Flame, GitCompareArrows, Maximize, RouteIcon, SearchIcon, SettingsIcon, Undo2, ZoomIn, ZoomOut } from '@/components/ui/icons';
+import { ChevronDown, ChevronRight, CloseIcon, Compass, Ellipsis, Flame, GitCompareArrows, Maximize, RouteIcon, SearchIcon, SettingsIcon, Undo2, ZoomIn, ZoomOut } from '@/components/ui/icons';
 import { TreeNodeDetails, nodeText } from './TreeNodeDetails';
 import { hasTravellersWisdom } from '../../../../calculation-engine/poe2/attribute-alternatives.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -116,6 +118,8 @@ export default function Tree({ build, patch, active }: Props) {
   const [sprites, setSprites] = useState<Poe2SpriteLookup>();
   const [error, setError] = useState('');
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [overviewOpen, setOverviewOpen] = useState(false);
+  const overviewView = useRef<SVGGElement>(null);
   const camera = useRef<Camera>({ scale: .02, x: 0, y: 0 });
   const paint = useRef<() => void>(() => {});
   const frame = useRef<number | null>(null);
@@ -132,6 +136,19 @@ export default function Tree({ build, patch, active }: Props) {
     camera.current = zoomTree(camera.current, factor, element.clientWidth / 2, element.clientHeight / 2, .004);
     redraw();
   };
+  function panOverview(x: number, y: number, relative: boolean) {
+    const element = canvas.current;
+    if (!element) return;
+    searchReveal.current = '';
+    const current = camera.current;
+    const scale = current.scale;
+    camera.current = {
+      scale,
+      x: relative ? current.x - x * element.clientWidth / 4 : element.clientWidth / 2 - x * scale,
+      y: relative ? current.y - y * element.clientHeight / 4 : element.clientHeight / 2 - y * scale,
+    };
+    redraw();
+  }
   const [query, setQuery] = useState('');
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [treeTool, setTreeTool] = useState<TreeTool | ''>('');
@@ -562,12 +579,13 @@ export default function Tree({ build, patch, active }: Props) {
     drawPoe2Tree(element, displayNodes, viewGraph, allocated, reach, camera.current, sprites, highlight, inspectedId, alternateSelected ? [] : recommendationPath.length ? recommendationPath : previewRoute, ascId ? undefined : portrait, hoveredId, viewGraph === nodes ? activeRoutePlan?.routes ?? [] : [], viewGraph === nodes ? alternateSelected ? [...new Set([...routeGoals, ...routeConstraints.required])] : routeGoals : [], diffOverlay && viewGraph === nodes && !visualDiff?.limitation ? visualDiff : undefined, heatmap, {
       branches, art: branchArt, active: ascId, hovered: hoveredBranch, selected: selected?.ascendancyId, counts, heat: branchHeat,
     });
+    if (overviewView.current) syncOverview(overviewView.current, element, camera.current);
     if (viewGraph === nodes) drawMapPins(element, pinView, camera.current, mapPins.collection);
   }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, activeRoutePlan, alternateSelected, alternateRoute, routeConstraints, routeGoals, nodes, diffOverlay, visualDiff, heatmap, branchHeat, pinView, mapPins.collection, branches, branchArt, ascId, hoveredBranch, selected]);
   useLayoutEffect(() => {
     paint.current = draw;
     redraw();
-  }, [draw, redraw]);
+  }, [draw, redraw, overviewOpen]);
   useLayoutEffect(() => () => {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     frame.current = null;
@@ -884,13 +902,29 @@ export default function Tree({ build, patch, active }: Props) {
     <div className="poe2-tree-map-wrap">
       <canvas ref={canvas} className="poe2-tree-canvas" tabIndex={0} aria-label="Passive tree map. Select a class region to focus it. Drag to pan, scroll to zoom, and select a node to inspect. Use plus and minus to zoom." />
       <div className="poe2-tree-map-controls" role="group" aria-label="Map view controls">
+        {treeView === 'passive' && !!branches.length && <AscendancyBrowser branches={branches} art={branchArt}
+          currentClass={cls.name} activeId={ascId} nodes={viewNodes} onChoose={branch => {
+            const element = canvas.current;
+            if (!element) return;
+            searchReveal.current = '';
+            setCurrentId('');
+            camera.current = focusBranch(element, branch);
+            redraw();
+            element.focus({ preventScroll: true });
+          }}/>}
         <Button size="icon-sm" variant="outline" aria-label="Zoom out" title="Zoom out · keyboard -" onClick={() => zoomMap(1 / 1.2)}><ZoomOut size={16}/></Button>
         <Button size="icon-sm" variant="outline" aria-label="Zoom in" title="Zoom in · keyboard +" onClick={() => zoomMap(1.2)}><ZoomIn size={16}/></Button>
         <Button size="sm" variant="outline" aria-label="Fit tree" onClick={() => {
           searchReveal.current = '';
           if (canvas.current) { camera.current = fitView(canvas.current); redraw(); }
         }}><Maximize size={14}/> Fit</Button>
+        {treeView === 'passive' && <Button size="icon-sm" variant="outline" aria-label="Tree minimap"
+          title="Tree minimap" aria-pressed={overviewOpen} onClick={() => setOverviewOpen(open => !open)}>
+          <Compass size={17} aria-hidden="true"/>
+        </Button>}
       </div>
+      {overviewOpen && treeView === 'passive' && <TreeOverview nodes={displayNodes} branches={branches}
+        view={overviewView} allocated={allocated} selected={currentId} onPan={panOverview}/>}
       <aside className="poe2-tree-inspector" data-empty={!selected} data-pinned={!!currentId}
         data-preview-above={!currentId && !!selected && previewAbove}
         aria-live={currentId ? 'polite' : 'off'} key={inspectedId || 'empty'}>

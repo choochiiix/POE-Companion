@@ -1,24 +1,105 @@
-.skill-finder { border-block:1px solid var(--divider); background:var(--raised); min-width:0; }
-.skill-finder > summary { cursor:pointer; display:flex; align-items:center; gap:5px; padding:6px 8px; color:var(--text); font-size:12px; }
-.skill-finder > summary svg { color:var(--accent); }
-.skill-finder > summary .skill-finder-toggle { margin-left: auto; color: var(--text-secondary); }
-.skill-finder[open] > summary .skill-finder-toggle { transform: rotate(180deg); }
-.skill-finder > summary span { color:var(--text-secondary); font-size:var(--text-xs); }
-.skill-finder-body { max-height: min(40vh,330px); overflow:auto; padding:6px; display:grid; gap:6px; background:var(--panel); }
-.skill-finder-recipes { display:flex; flex-wrap:wrap; gap:3px; }
-.skill-finder-recipes > span { align-self:center; margin-right:3px; color:var(--text-muted); font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
-.skill-finder-recipes > button { background:var(--bg); border:1px solid var(--line); border-radius:var(--control-radius,4px); color:var(--text-secondary); cursor:pointer; padding:4px 5px; font:inherit; font-size:10.5px; }
-.skill-finder-recipes > button:hover { border-color:var(--accent); color:var(--accent); }
-.skill-finder-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
-.skill-finder-grid label,.skill-finder-token label { display:grid; gap:3px; min-width:0; color:var(--text-secondary); font-size:11px; }
-.skill-finder-token { display:grid; min-width:0; align-content:start; gap:3px; }
-.skill-finder-chips { display:flex; flex-wrap:wrap; gap:3px; }
-.skill-finder-chips button { min-width:0; max-width:100%; cursor:pointer; background:var(--selected); color:var(--accent); border:1px solid var(--line); border-radius:var(--control-radius,4px); padding:2px 4px; font:inherit; font-size:10px; overflow-wrap:anywhere; }
-.skill-finder-chips button[data-excluded='true'] { color:var(--warning); background:var(--bg); }
-.skill-finder-viable { display:flex; align-items:center; gap:5px; color:var(--text); font-size:12px; }
-.skill-finder-viable input { accent-color:var(--accent); }
-.skill-finder-body p { margin:0; color:var(--text-secondary); font-size:11px; line-height:1.4; }
-.skill-finder-rules { border-top:1px solid var(--divider); padding-top:5px; }
-.skill-finder-rules summary { width:fit-content; cursor:pointer; color:var(--text-secondary); font-size:11px; font-weight:600; }
-.skill-finder-rules p { padding-top:3px; }
-.skill-finder summary:focus-visible,.skill-finder button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.skill-finder { display: flex; min-width: 0; border-block: 1px solid var(--divider); }
+.skill-finder-trigger, .finder-clear {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  gap: 6px;
+  padding: 5px 8px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+.skill-finder-trigger { flex: 1; font-weight: 550; flex-wrap: wrap; }
+.skill-finder-trigger > svg:first-child, .skill-finder-trigger > span { color: var(--accent); }
+.skill-finder-trigger > svg:last-child { margin-left: auto; }
+.skill-finder button:hover { background: var(--raised); color: var(--text); }
+.dialog-content.finder-dialog {
+  width: min(960px, 100vw - 24px);
+  max-height: min(850px, 100dvh - 24px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 0;
+  overflow: hidden;
+}
+.finder-dialog > header { display: flex; align-items: baseline; gap: 12px; padding: 16px 48px 14px 20px; }
+.finder-dialog > header h2 { font: 550 1.65rem/1.2 var(--font-entity); color: var(--entity); flex: none; }
+.finder-dialog > header p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+.finder-layout {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 274px;
+  border-block: 1px solid var(--line);
+}
+.skill-finder-body, .finder-preview { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+.skill-finder-body { padding: 16px 20px; }
+.skill-finder-body > section + section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--divider); }
+.skill-finder-body h3 { font-weight: 600; font-size: 1.05rem; margin: 0 0 10px; }
+.skill-finder-recipes, .skill-finder-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.skill-finder-recipes button, .skill-finder-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  font-size: var(--text-sm);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  overflow-wrap: anywhere;
+}
+.skill-finder-recipes svg { color: var(--accent); }
+.skill-finder-recipes button:hover, .skill-finder-chips button:hover { border-color: var(--accent); }
+.skill-finder-recipes button[aria-pressed=true], .skill-finder-chips button {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--selected);
+}
+.skill-finder-chips button[data-excluded=true] { color: var(--warning); border-color: var(--warning); }
+.skill-finder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.skill-finder-grid.finder-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.skill-finder-grid label, .skill-finder-token { display: grid; align-content: start; min-width: 0; gap: 4px; }
+.skill-finder-grid label, .skill-finder-body p { color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.45; }
+.dialog-content.finder-dialog .skill-finder-viable { display: flex; flex-direction: row; justify-content: flex-start; gap: 8px; align-items: center; margin-block: 12px; }
+.finder-dialog .skill-finder-viable input { width: 16px; height: 16px; flex: none; accent-color: var(--accent); }
+.skill-finder-rules summary { cursor: pointer; color: var(--text-secondary); font-size: var(--text-sm); }
+.skill-finder-rules p { padding-top: 4px; }
+.finder-preview { padding: 14px; background: var(--bg); border-left: 1px solid var(--line); }
+.finder-pages { display: flex; margin-bottom: 6px; }
+.finder-pages button { flex: 1; padding: 8px 6px; border-bottom: 2px solid var(--line); color: var(--text-secondary); }
+.finder-pages strong { margin-left: 5px; font-variant-numeric: tabular-nums; }
+.finder-pages button[aria-pressed=true] { color: var(--accent); border-color: currentColor; background: var(--selected); }
+.finder-samples > button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 9px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+}
+.finder-samples > button:hover { background: var(--raised); }
+.finder-samples .poe2-artwork { --art-size: 38px; flex: none; }
+.finder-samples strong { display: block; font-weight: 550; overflow-wrap: anywhere; }
+.finder-samples small, .finder-samples p { display: block; color: var(--text-secondary); font-size: var(--text-sm); }
+.finder-samples > :is(p, small) { padding: 12px 4px; }
+.finder-dialog > footer { display: flex; align-items: center; padding: 12px 20px; gap: 8px; }
+.finder-dialog > footer button:first-child { margin-right: auto; }
+.finder-dialog > footer button:last-child { min-width: 118px; }
+@media (max-width: 820px) {
+  .finder-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .finder-preview { grid-row: 1; border: 0; padding: 8px 14px; }
+  .finder-pages { margin: 0; }
+  .finder-samples { display: flex; gap: 8px; overflow-x: auto; padding-inline: 2px; }
+  .finder-samples > button { min-width: 0; flex: 0 0 165px; padding-block: 7px; border: none; }
+  .finder-samples > button > span { min-width: 0; }
+  .finder-samples :is(strong, small) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .finder-samples > small { flex: none; }
+}
+@media (max-width: 540px) {
+  .finder-dialog > header, .finder-dialog > footer, .skill-finder-body { padding: 12px; }
+  .finder-dialog > header { padding-right: 38px; }
+  .skill-finder-grid, .skill-finder-grid.finder-levels { grid-template-columns: 1fr; }
+  .finder-dialog > footer { flex-wrap: wrap; gap: 4px; }
+  .finder-dialog > footer .ui-button { min-width: 0; padding-inline: 8px; }
+}
+@media (max-height: 540px) and (max-width: 820px) {
+  .finder-samples { display: none; }
+}

@@ -1,8 +1,9 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { Popover } from 'radix-ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SpringSelect } from '@/components/ui/spring-select';
-import { CraftingIcon, SearchIcon, History, Check, LockKeyhole, CloseIcon, SlidersHorizontal } from '@/components/ui/icons';
+import { CraftingIcon, SearchIcon, LayoutGrid, ChevronDown, History, Check, LockKeyhole, CloseIcon, SlidersHorizontal } from '@/components/ui/icons';
 import { mutationBlock, previewSocket } from '../../../../crafting-engine/poe2/engine.ts';
 import { coreProblem, destabiliser, soulCores } from '../../../../crafting-engine/poe2/cores.ts';
 import { availableRecipes } from '../../../../crafting-engine/poe2/runeforge.ts';
@@ -142,12 +143,46 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
   }, [discovery, library]);
 
   const filtering = onlyUsable || tier !== 'All' || kind !== 'All';
+  const categories = groups.map(name => {
+    const entries = byGroup.get(name)!;
+    const usable = count(entries);
+    return {
+      name, usable, total: entries.length,
+      art: library.get(groupIcons[name]) ?? entries.find(row => row.icon),
+      counts: usable + ' usable of ' + entries.length,
+    };
+  });
   const shownFamilies = [...choices];
   const lockedStart = term || recent ? -1 :
     shownFamilies.findIndex(([, rows]) => rows.every(row => availability.get(row.id)));
 
   return <section className="ws-library ws-panel" aria-label="Crafting currencies">
-    <div className="ws-panel-title"><h2>Materials</h2>
+    <div className="ws-panel-title">
+      <Popover.Root>
+        <h2><Popover.Trigger type="button" className="ws-category-trigger" aria-label="Browse material categories">
+          <LayoutGrid size={16} aria-hidden="true"/>Materials<ChevronDown size={14} aria-hidden="true"/>
+        </Popover.Trigger></h2>
+        <Popover.Portal>
+          <Popover.Content className="ws-category-browser" aria-label="Material categories" align="start" sideOffset={6}
+            collisionPadding={10} onOpenAutoFocus={event => {
+              const current = (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('[aria-pressed=true]');
+              if (current) { event.preventDefault(); current.focus(); }
+            }}>
+            <h3>Material categories</h3>
+            <p>Availability for {item.base.name}</p>
+            <div className="ws-category-grid">
+              {categories.map(({ name, art, usable, total, counts }) =>
+                <Popover.Close key={name} type="button" aria-label={name + ', ' + counts}
+                  aria-pressed={name === activeGroup} onClick={() => openGroup(name)}>
+                  <CraftArt entry={art} size={36}/>
+                  <span><strong>{name}</strong>
+                    <small data-available={usable > 0}>{usable ? usable + ' of ' + total + ' usable' :
+                      <><LockKeyhole size={11} aria-hidden="true"/>Unavailable</>}</small></span>
+                </Popover.Close>)}
+            </div>
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
       <Button variant="ghost" size="sm" aria-pressed={recent} onClick={() => {
         reset(); showRecent(!recent);
       }}><History/>Recent</Button>
@@ -160,16 +195,11 @@ export default function CurrencyPicker({ current, sessions, library, selected, o
     </div>
     <div className="ws-catalogue">
       <nav className="ws-groups" aria-label="Craft categories">
-        {groups.map(g => {
-          const entries = byGroup.get(g)!;
-          const image = library.get(groupIcons[g]) ?? entries.find(r => r.icon);
-          const counts = count(entries) + ' usable of ' + entries.length;
-          return <button type="button" key={g} onClick={() => openGroup(g)}
-            aria-label={g} aria-description={counts} aria-pressed={g === activeGroup}
-            title={g + ' · ' + counts}>
-            <CraftArt entry={image} size={32}/><span>{g}</span>
-          </button>;
-        })}
+        {categories.map(({ name, art, counts }) =>
+          <button type="button" key={name} onClick={() => openGroup(name)}
+            aria-label={name} aria-description={counts} aria-pressed={name === activeGroup}>
+            <CraftArt entry={art} size={32}/><span>{name} &middot; {counts}</span>
+          </button>)}
       </nav>
       <div className="ws-materials">
         <div className="ws-library-filters">

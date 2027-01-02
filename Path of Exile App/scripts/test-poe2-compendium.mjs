@@ -107,6 +107,13 @@ try {
     await button(reader, 'Back').click();
     await heading('Ignite');
     assert.equal(await rows.count(), 7);
+    const trail = reader.getByRole('navigation', { name: 'Reading trail' });
+    assert.equal(await button(trail, 'Forward').getAttribute('aria-description'), 'Flammability');
+    await button(trail, 'Forward').press('Enter');
+    await heading('Flammability');
+    await button(trail, 'Back').press('Enter');
+    await heading('Ignite');
+    await checkWidth();
     await reader.getByLabel('Reading history', { exact: true }).click();
     await page.getByRole('listbox', { name: 'Reading history options' })
       .getByRole('option', { name: 'Flammability' }).click();
@@ -116,6 +123,7 @@ try {
     await button(reader, 'Pin for comparison').click();
     await rows.filter({ hasText: 'Chill' }).first().click();
     await heading('Chill');
+    assert.equal(await button(trail, 'Forward').count(), 0, 'A new branch clears the forward destination');
     await button(reader, 'Pin for comparison').click();
     await tabs.getByRole('button', { name: /Pinned.*2\/3/ }).click();
     assert.equal(await panel.locator('.poe2-compare-identity').count(), 2);
@@ -163,8 +171,20 @@ try {
       await search.fill('zzqqxx misspelled');
       await panel.getByText('No matches in all entries').waitFor();
       await page.keyboard.press('Control+k');
-      await page.getByLabel('Search offline catalog').fill('Festering Wounds');
-      await page.locator('.discovery-hit').filter({ hasText: /Festering Wounds · Glossary/ }).first().click();
+      const catalog = page.getByLabel('Search offline catalog');
+      await catalog.fill('Fire');
+      await page.locator('.discovery-hit strong').filter({ hasText: 'Fire · Debuff' }).first().waitFor();
+      await page.locator('.discovery-hit strong').filter({ hasText: 'Fire · Item tag' }).waitFor();
+      await catalog.fill('Ignite');
+      await page.locator('.discovery-hit strong').filter({ hasText: 'Ignite · Ailment' }).click();
+      await page.locator('.discovery-facts dd').filter({ hasText: '5 seconds' }).waitFor();
+      assert.equal(await page.locator('.discovery-facts dd').count(), 3);
+      assert.equal(await page.locator('.discovery-preview-body > .discovery-info').count(), 1);
+      await page.locator('.discovery-example').filter({ hasText: '500 eligible Fire damage' }).waitFor();
+      await page.getByText('Full definition', { exact: true }).click();
+      await page.locator('.discovery-details .discovery-info').filter({ hasText: 'Flammability' }).waitFor();
+      await catalog.fill('Festering Wounds');
+      await page.locator('.discovery-hit').filter({ hasText: /Festering Wounds · / }).first().click();
       await button(page, 'Open in Compendium').click();
       await heading('Festering Wounds');
       await button(tabs, 'Reading desk').click();

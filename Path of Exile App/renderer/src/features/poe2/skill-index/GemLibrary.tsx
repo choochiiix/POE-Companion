@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Gem, Layers3, SearchIcon } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { GemIcon } from '../GemCardView';
+import { GemTraits } from './GemTraits';
 import type { Build } from '../platform';
 import type { SkillGem, SkillsSnapshot } from '../skills-types';
 import { equippedSkillIds, type GemPage } from './gem-library';
@@ -29,18 +30,6 @@ const categories = [
 
 type Category = typeof categories[number][0];
 const pageSize = 180;
-
-function GemTraits({ gem, byClass }: { gem: SkillGem; byClass: boolean }) {
-  const tags = gem.tagLabels.filter(tag => !/^(dexterity|strength|intelligence|grants active skill)$/i.test(tag));
-  const kind = gem.card?.type || tags[0] || (gem.gemType === 'spirit' ? 'Spirit gem' : 'Active skill');
-  const other = tags.filter(tag => tag !== kind);
-  const trait = other.find(tag => ['Fire', 'Cold', 'Lightning', 'Chaos', 'Physical'].includes(tag)) ?? other[0];
-  return <small className="skill-gallery-role">
-    {byClass && !!gem.craftingLevel && <span className="skill-tier">T{gem.craftingLevel}</span>}
-    {kind}{trait && <> · <span data-trait={trait}>{trait}</span></>}
-    {!gem.selectable && ' · granted/internal'}
-  </small>;
-}
 
 interface Props {
   pages: Record<GemPage, SkillGem[]>;
@@ -152,7 +141,8 @@ export function GemLibrary({ pages, catalog, build, active, groups, weaponSet, s
       <Input type="search" aria-label="Search gems" value={query} onChange={event => setQuery(event.target.value)}
         placeholder="Search gems" title="Search by name, ID, tag or effect"/>
     </label>
-    <SkillFinder state={finder}/>
+    <SkillFinder state={finder} results={results} kind={kind} category={category} byClass={byClass} query={query}
+      onPage={setKind} onInspect={onInspect}/>
     <span role="status" className="sr-only">
       {category} · {matching.length} {kind === 'active' ? 'skill' : 'spirit'} {matching.length === 1 ? 'gem' : 'gems'}
     </span>

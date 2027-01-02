@@ -19,6 +19,16 @@ export function captureTags(raw: string): string[] {
   return [...new Set(tags)];
 }
 
+export function captureTagChoices(raw: string, popular: [string, number][]) {
+  const fields = raw.split(/[\s,]+/).filter(Boolean);
+  return popular.slice(0, 5).map(([name, count]) => {
+    const remaining = fields.filter(field => field.replace(/^#/, '') !== name);
+    const selected = remaining.length !== fields.length;
+    const next = selected ? remaining.join(' ') : (raw && !/[\s,]$/.test(raw) ? raw + ' ' : raw) + '#' + name;
+    return { name, count, selected, next };
+  });
+}
+
 const safeTitle = (text: string, limit = maxTitle) => text.replace(/\s+/g,' ').trim().slice(0,limit).replace(/[\ud800-\udbff]$/,'');
 
 function captureBody(input: CaptureInput) {

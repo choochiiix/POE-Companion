@@ -319,3 +319,45 @@
   .discovery-dialog .discovery-search-field { margin-right: 46px; }
   .discovery-filters button:not([aria-pressed=true]) > svg { display: none; }
 }
+
+.discovery-hit-copy mark {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  border-radius: 2px;
+  font-weight: 650;
+}
+.discovery-hit[aria-selected=true] .discovery-hit-copy mark {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.discovery-hit[aria-selected=false] .discovery-result-icon[data-category=Buff] { color: var(--success); }
+.discovery-hit[aria-selected=false] .discovery-result-icon:is([data-category=Debuff], [data-category=Ailment]) { color: var(--fire); }
+.discovery-facts {
+  display: grid;
+  margin: 14px 0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.discovery-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: baseline;
+  gap: 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+}
+.discovery-facts dt { color: var(--text-secondary); }
+.discovery-facts dd { margin: 0; font-weight: 600; color: var(--accent); }
+.discovery-example {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  margin: 14px 0;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-inline-start: 2px solid var(--accent);
+}
+.discovery-example svg { flex: none; color: var(--accent); }
+.discovery-example p { margin: 4px 0 0; color: var(--text-secondary); line-height: 1.5; }

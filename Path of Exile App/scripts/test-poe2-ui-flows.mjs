@@ -29,7 +29,21 @@ async function sectionScroll(page) {
 
 async function developerPanel(page) {
   const settings = () => button(page.getByRole('navigation', { name: 'App sections' }), 'Settings').click();
+  const guide = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await page.keyboard.press('?');
+  await guide.getByRole('searchbox').fill('shortlist');
+  assert.equal(await guide.locator('dt').count(), 1);
+  await guide.getByRole('searchbox').fill('Ctrl+K');
+  assert.equal(await guide.locator('dt').innerText(), 'Search builds, tools and gear');
+  await page.keyboard.press('Escape');
+  await guide.waitFor({ state: 'hidden' });
   await settings();
+  const help = button(page, 'Keyboard shortcuts');
+  await help.press('Enter');
+  await guide.getByRole('heading', { name: 'Canvas' }).waitFor();
+  await page.keyboard.press('Escape');
+  await guide.waitFor({ state: 'hidden' });
+  await page.locator('.shortcuts-trigger:focus').waitFor();
   const trigger = button(page, 'Developer panel');
   const panel = page.getByRole('dialog', { name: 'Developer panel', exact: true });
   const refresh = button(panel, 'Refresh app');
@@ -107,6 +121,11 @@ async function layouts(page) {
   await open();
   await button(popover, /My passive plan ·/).click();
   assert.equal(await divider.getAttribute('aria-valuenow'), '58');
+  await button(page, 'Widen left pane').press('Enter');
+  assert.equal(await divider.getAttribute('aria-valuenow'), '70');
+  await button(page, 'Widen right pane').click();
+  assert.equal(await divider.getAttribute('aria-valuenow'), '30');
+  await button(page, 'Reset to equal widths').press('Enter');
   await divider.press('Home');
   assert.equal(await divider.getAttribute('aria-valuenow'), '30');
   const original = page.viewportSize();
@@ -146,7 +165,9 @@ async function phoneSearch(page) {
   await button(palette, 'Search all categories').click();
   assert.equal(await search.inputValue(), 'Goldrim');
   assert.equal(await button(palette, 'All').getAttribute('aria-pressed'), 'true');
-  await palette.getByRole('option', { name: /Goldrim/ }).first().waitFor();
+  const goldrim = palette.getByRole('option', { name: /Goldrim/ }).first();
+  await goldrim.waitFor();
+  await goldrim.locator('strong mark').filter({ hasText: 'Goldrim' }).waitFor();
   await button(palette, 'Tools').click();
   await search.fill('Notes');
   const option = page.locator('.discovery-hit[aria-selected=true]');
@@ -209,6 +230,16 @@ async function workspaceTools(page) {
   const viewport = page.viewportSize();
   if (viewport.width > 1000) {
     const stage = page.locator('.canvas-stage');
+    const edge = stage.getByRole('button', { name: /^Inspect link / }).first();
+    await stage.focus();
+    await page.keyboard.press('Tab');
+    assert.ok(await edge.evaluate(el => document.activeElement === el));
+    await page.getByRole('tooltip').waitFor();
+    assert.equal(await stage.locator('.canvas-piece[data-traced=true]').count(), 2);
+    await edge.press('Enter');
+    const connection = page.getByRole('region', { name: 'Connection inspector' });
+    await connection.getByLabel('Connection label').waitFor();
+    await button(connection, 'Close inspector').click();
     await button(stage, 'Fit board').click();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForFunction(() => {
@@ -220,6 +251,26 @@ async function workspaceTools(page) {
           box.top >= bounds.top && box.bottom <= bounds.bottom;
       });
     });
+    await edge.hover();
+    await page.getByRole('tooltip').waitFor();
+    const preview = await page.locator('.canvas-link-preview').boundingBox();
+    assert.ok(preview && preview.x >= 0 && preview.x + preview.width <= 390, 'The full connection fits on a phone');
+    await page.keyboard.press('Escape');
+    await edge.press('Enter');
+    const divider = page.getByRole('separator', { name: 'Board height' });
+    await divider.waitFor();
+    const height = async () => (await stage.boundingBox()).height;
+    const initial = await height();
+    await divider.press('ArrowDown');
+    assert.ok(await height() > initial);
+    await button(page, 'More detail space').click();
+    assert.ok(await height() < initial);
+    assert.ok(await stage.evaluate(el => el.getBoundingClientRect().bottom <=
+      document.querySelector('.canvas-rail').getBoundingClientRect().top), 'Details leave the board accessible');
+    await divider.press('Enter');
+    assert.equal(await height(), initial);
+    await button(connection, 'Close inspector').click();
+    await divider.waitFor({ state: 'hidden' });
     await button(stage, 'Zoom in').click();
     const zoom = stage.getByTitle('Reset zoom', { exact: true });
     const manual = await zoom.innerText();
@@ -271,12 +322,68 @@ async function workspaceTools(page) {
     assert.ok(await toggle.evaluate(el => el === document.activeElement));
   }
   await button(page, 'Keep example').click();
+  await button(page, 'Quick capture note').click();
+  const capture = page.getByRole('dialog', { name: 'Quick capture', exact: true });
+  const tagField = capture.getByRole('textbox', { name: 'Tags', exact: true });
+  const tag = button(capture.getByRole('group', { name: 'Notebook tags' }), '#lightning');
+  await tagField.fill('#gear');
+  await tag.press('Enter');
+  assert.equal(await tagField.inputValue(), '#gear #lightning');
+  await tag.press('Space');
+  assert.equal(await tagField.inputValue(), '#gear');
+  await button(capture, 'Close').click();
+  await capture.waitFor({ state: 'hidden' });
+  const guide = page.getByRole('navigation', { name: 'In this note' });
+  await button(guide, 'Outline').press('Enter');
+  await page.getByRole('dialog', { name: 'Note outline' }).getByRole('button', { name: /Gear to watch for/ }).press('Enter');
+  await page.waitForFunction(() => document.activeElement?.textContent === 'Gear to watch for');
+  await guide.getByRole('button', { name: /Next task/ }).click();
+  const firstTask = page.locator('.notes-reader-task-line input').first();
+  assert.ok(await firstTask.evaluate(el => document.activeElement === el && !el.checked));
+  await firstTask.press('Space');
+  await guide.getByText(/1\/2 done/).waitFor();
+  await firstTask.press('Space');
+  await button(page, 'Tasks').press('Enter');
+  const agenda = page.getByRole('region', { name: 'Notebook task agenda' });
+  const taskStatus = agenda.getByRole('group', { name: 'Task completion status' });
+  await agenda.getByRole('heading', { name: '2 open tasks' }).waitFor();
+  assert.ok(await agenda.getByRole('checkbox').last().evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
+  const goldrim = button(agenda, 'Open unique reference Goldrim');
+  await goldrim.press('Enter');
+  const taskReference = page.getByRole('dialog', { name: 'Task reference' });
+  await taskReference.getByRole('heading', { name: 'Goldrim' }).waitFor();
+  await page.keyboard.press('Escape');
+  await taskReference.waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Open unique reference Goldrim');
+  await agenda.getByRole('checkbox').first().press('Space');
+  await button(taskStatus, 'Completed 1').press('Enter');
+  assert.equal(await agenda.getByRole('checkbox').count(), 1);
+  await agenda.getByRole('checkbox').first().press('Space');
+  await button(taskStatus, 'Open 2').press('Enter');
+  await button(page, 'Read').press('Enter');
   const title = page.getByRole('textbox', { name: 'Note title', exact: true });
   assert.ok(await title.isEditable(), 'Kept example is writable without reloading');
   await title.fill('My Spark plan');
+  await title.press('?');
+  assert.equal(await title.inputValue(), 'My Spark plan?');
+  assert.equal(await page.getByRole('dialog', { name: 'Keyboard shortcuts' }).count(), 0);
+  await title.press('Backspace');
   await button(page, 'Write').click();
   await page.getByRole('textbox', { name: 'Ink note body' }).waitFor();
   assert.equal(await title.inputValue(), 'My Spark plan');
+
+  await page.goto(base + '/#theorycrafting');
+  const advice = page.locator('.concept-advice[data-compact=true] article[data-status="eligible"]')
+    .filter({ has: page.locator('.ca-tradeoff') }).first();
+  await advice.locator('.ca-source strong').first().waitFor();
+  await advice.locator('summary').press('Enter');
+  await advice.locator('.ca-record').waitFor();
+  assert.ok(await advice.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  if (viewport.width < 500) {
+    const details = await advice.locator('details').boundingBox();
+    assert.ok(details.width > (await advice.boundingBox()).width * .9, 'Phone explanations span the row');
+  }
+  await advice.locator('summary').press('Enter');
 
   await page.goto(base + '/#compendium');
   const citations = page.locator('.poe2-research-citations');

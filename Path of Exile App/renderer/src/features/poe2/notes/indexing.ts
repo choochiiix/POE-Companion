@@ -192,6 +192,12 @@ export function tagsOf(note: Note): string[] {
   return [...noteTokens(note.body).tags];
 }
 
+export function notebookTags(notes: Note[]) {
+  const counts = new Map<string, number>();
+  for (const note of notes) for (const tag of tagsOf(note)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
 function linkedFromTokens(note: Note, tokens: ReturnType<typeof noteTokens>): NoteLink[] {
   return note.links.filter(link => tokens.aliases.has(link.alias) || link.kind === 'tag' && tokens.tags.has(link.sourceId));
 }

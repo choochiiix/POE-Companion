@@ -8,4 +8,4 @@
   src: url('@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?inline') format('woff2');
 }
 
-:root { --font-ui: 'IBM Plex Sans Variable', 'Segoe UI', system-ui, sans-serif; }
+:root { --font-ui: Georgia, 'Times New Roman', serif; }

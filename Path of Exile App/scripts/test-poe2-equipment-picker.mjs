@@ -45,6 +45,35 @@ try {
     await dialog.getByRole('button', { name: source, exact: true }).click();
   };
   await page.goto(origin + '/#character');
+  await slot('main-hand').click();
+  await dialog.locator('.ep-row[aria-pressed=true] .ep-starter').filter({ hasText: 'Warrior starter' }).waitFor();
+  assert.equal(await dialog.locator('.ep-hero h3').innerText(), 'Felled Greatclub');
+  for (const source of ['Bases', 'Uniques']) {
+    if (source === 'Uniques') await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    const bands = dialog.getByRole('group', { name: 'Filter by required level' });
+    const count = await dialog.locator('.ep-row').count();
+    const types = dialog.locator('.ep-kinds select');
+    const menu = dialog.locator('.spring-dropdown-menu:popover-open');
+    await types.press('Enter');
+    const bows = menu.getByRole('option', { name: 'Bow', exact: true });
+    const bowCount = Number.parseInt(await bows.locator('.spring-dropdown-option-meta').innerText(), 10);
+    await bows.click();
+    assert.ok(bowCount > 0);
+    assert.equal(await dialog.locator('.ep-row').count(), bowCount);
+    await types.press('Enter');
+    await menu.getByRole('option', { name: 'All types', exact: true }).click();
+    await bands.getByRole('button', { name: /^Up to Lv/ }).press('Enter');
+    assert.equal(await dialog.locator('.ep-row [data-high=true]').count(), 0);
+    const next = bands.getByRole('button', { name: /^Next at Lv/ });
+    const requirement = (await next.innerText()).match(/Lv\. (\d+)/)[1];
+    await next.press('Enter');
+    const levels = await dialog.locator('.ep-row > small').allInnerTexts();
+    assert.ok(levels.length && levels.every(text => text === 'Lv. ' + requirement));
+    await bands.getByRole('button', { name: /^All levels/ }).press('Enter');
+    assert.equal(await dialog.locator('.ep-row').count(), count);
+  }
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
   await slot('off-hand').click();
   await choose('Ethereal Blade');
   assert.ok(await dialog.locator('.ep-customize').isDisabled(), 'Base with no verified modifiers');

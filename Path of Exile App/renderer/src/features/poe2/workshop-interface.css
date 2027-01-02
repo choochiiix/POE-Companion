@@ -134,6 +134,35 @@
 /* Materials share one search. The twelve categories keep a stable place down the edge. */
 .poe2-crafting .ws-library { gap: 10px; }
 .ws-library .ws-panel-title h2 { font: 500 1.45rem/1.28 var(--ws-font-entity); color: var(--ws-entity); }
+.ws-category-trigger {
+  display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 5px;
+  font: inherit; color: inherit; cursor: pointer; border-radius: var(--control-radius);
+}
+.ws-category-trigger svg { color: var(--ws-highlight); }
+.ws-category-trigger:is(:hover,[data-state=open]) { background: var(--ws-selected); }
+.ws-category-browser {
+  z-index: 110; width: min(552px, calc(100vw - 24px)); padding: 14px;
+  max-height: var(--radix-popover-content-available-height); overflow: auto; overscroll-behavior: contain;
+  color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--panel-radius);
+  box-shadow: 0 12px 36px #0007;
+}
+.ws-category-browser h3 { font: 500 1.45rem/1.25 var(--font-entity); color: var(--entity); margin: 0; }
+.ws-category-browser p { margin: 3px 0 13px; color: var(--text-secondary); font-size: var(--text-sm); }
+.ws-category-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr)); gap: 6px; }
+.ws-category-grid button {
+  display: grid; grid-template-columns: 36px minmax(0,1fr); align-items: center; gap: 8px;
+  min-height: 62px; padding: 8px; text-align: left; border: 1px solid var(--divider);
+  background: var(--bg); border-radius: var(--control-radius); cursor: pointer;
+}
+.ws-category-grid button[aria-pressed=true] { background: var(--selected); border-color: var(--accent); }
+.ws-category-grid button:hover { background: var(--raised); border-color: var(--text-muted); }
+.ws-category-grid button:focus-visible, .ws-category-trigger:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
+.ws-category-grid strong { font-size: var(--text-sm); font-weight: 600; }
+.ws-category-grid small {
+  display: flex; align-items: center; gap: 4px; margin-top: 3px; color: var(--text-muted);
+  font-size: var(--text-xs); font-variant-numeric: tabular-nums;
+}
+.ws-category-grid small[data-available=true] { color: var(--accent); }
 .ws-library .ws-panel-title > button { padding-inline: 8px; color: var(--ws-muted); font-weight: 500; }
 .ws-library .ws-panel-title > button[aria-pressed=true] { color: var(--ws-highlight); background: var(--ws-selected); }
 .ws-search { display: flex; align-items: center; position: relative; }

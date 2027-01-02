@@ -400,21 +400,66 @@
   gap: 10px;
   padding: var(--gear-pad);
 }
-.gear-totals dl {
+.gear-totals .gear-pools {
   display: grid;
-  grid-template-columns: 1.14fr 1fr 1fr;
-  gap: 15px 10px;
+  grid-template-columns: 1.23fr 1fr 1fr;
+  gap: 6px;
   margin: 4px 0;
 }
-.gear-totals dt { font-size: .97rem; }
-.gear-totals dd {
+.gear-pools > div {
+  position: relative;
+  min-width: 0;
+  padding: 7px 6px;
+  border-radius: var(--control-radius);
+  background: color-mix(in srgb, var(--tone) 5%, var(--well));
+}
+.gear-pools [data-pool=life] { --tone: var(--stat-life); }
+.gear-pools [data-pool=mana] { --tone: var(--cold); }
+.gear-pools [data-pool=spirit] { --tone: var(--brass); }
+.gear-pools [data-pool=energyShield] { --tone: var(--accent); }
+.gear-pools [data-pool=armour] { --tone: var(--text-secondary); }
+.gear-pools [data-pool=evasion] { --tone: var(--success); }
+.gear-pools dt button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-align: left;
+  font-size: .92rem;
+  line-height: 1.25;
+}
+.gear-pools button svg { flex: none; color: var(--tone); }
+.gear-pools button::after { position: absolute; inset: 0; border-radius: var(--control-radius); content: ''; }
+.gear-pools button:enabled:hover::after,
+.gear-pools button[aria-expanded=true]::after {
+  box-shadow: inset 0 -2px var(--tone);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+}
+.gear-board .gear-pools button:focus-visible { outline: none; }
+.gear-pools button:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gear-pool-detail h4 button {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--accent);
+  font-size: var(--text-sm);
+}
+.gear-pool-evidence { max-height: clamp(200px, 33dvh, 380px); overflow-y: auto; padding: 4px 6px 4px 0; }
+.gear-pool-evidence .metric-evidence dl > div { border-bottom: 1px solid var(--divider); padding-block: 4px; }
+.gear-pool-evidence .gear-source-warning { color: var(--warning); overflow-wrap: anywhere; }
+.gear-pool-rewards { margin: 5px 0 12px; padding-bottom: 11px; border-bottom: 1px solid var(--line); }
+.gear-pool-rewards > strong { color: var(--warning); font-weight: 550; }
+.gear-pool-rewards > ul { list-style: none; margin: 6px 0; padding: 0; }
+.gear-pool-rewards li { display: grid; grid-template-columns: 5.4em 1fr; gap: 8px; color: var(--text); }
+.gear-pool-rewards li span { color: var(--text-muted); }
+.gear-pool-rewards button { display: inline-flex; align-items: center; gap: 6px; }
+.gear-pools dd {
   margin: 3px 0 0;
   color: var(--text);
   font: 570 1.6rem/1.15 var(--numeric-font);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.gear-totals small { display: block; margin-top: 2px; letter-spacing: normal; }
+.gear-pools small { display: block; margin-top: 2px; letter-spacing: normal; font-size: .86rem; }
 .gear-totals h4 {
   color: var(--text);
   border-top: 1px solid var(--line);
@@ -480,8 +525,8 @@ button.gear-res-row { align-items: center; min-height: 31px; }
   .gear-title .poe2-artwork { --art-size: 68px; }
   .gear-board-inspector .swap-rolls :is(th, td) { padding-block: 7px; }
   .gear-totals { gap: 6px; }
-  .gear-totals dl { margin-block: 2px; gap: 9px 10px; }
-  .gear-totals dd { font-size: 1.5rem; }
+  .gear-totals .gear-pools { margin-block: 2px; gap: 9px 10px; }
+  .gear-pools dd { font-size: 1.5rem; }
   .gear-totals h4 { padding-top: 9px; }
   .gear-res-row { row-gap: 5px; }
   .gear-totals .gear-link { min-height: 26px; padding-top: 7px; }
@@ -522,7 +567,7 @@ button.gear-res-row { align-items: center; min-height: 31px; }
   .gear-stat { grid-template-columns: 1fr; gap: 6px; }
   .gear-stat small { grid-area: auto; justify-self: start; text-align: left; }
   .gear-contributors { display: none; }
-  .gear-totals dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gear-totals .gear-pools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gear-resistances { column-gap: 8px; }
   .gear-res-row { row-gap: 4px; font-size: .92rem; }
   .gear-res-row > span:first-child { gap: 4px; font-size: .92rem; }

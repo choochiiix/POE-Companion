@@ -1,4 +1,4 @@
-import { automaticQuote, orbId, quoteRates } from './convert.ts';
+import { automaticQuote, orbId, quoteRates, rowConversion } from './convert.ts';
 import { marketNumber } from './market-format.ts';
 import type { Item, Results } from '@legacy/market/model.ts';
 import type { ItemRecord } from '../items-types';
@@ -73,4 +73,30 @@ export function displayPrice(row: Item, rates: readonly Item[]) {
   const orb = orbId(display.unit);
   const missingRate = orb === 'divine' && row.price < 1 && orbId(row.primary) === 'divine';
   return { amount: missingRate ? '<1' : marketNumber(display.value), orb, missingRate };
+}
+
+/** Compare unrounded quotes in one currency, even when cards show different orbs. */
+export function comparablePrices(prices: ReadonlyMap<string, Item>, rates: readonly Item[]) {
+  const quotes = { divine: new Map<string, number>(), chaos: new Map<string, number>(), exalted: new Map<string, number>() };
+  for (const [id, row] of prices) {
+    const price = displayPrice(row, rates);
+    if (!price?.orb || price.missingRate) continue;
+    const snapshot = quoteRates(rates, row.primary);
+    for (const unit of ['divine', 'chaos', 'exalted'] as const) {
+      const value = rowConversion(row, snapshot, unit);
+      if (value != null) quotes[unit].set(id, value);
+    }
+  }
+  // Partial or stale rates can make some currencies incomparable.
+  return Object.values(quotes).reduce((best, next) => next.size > best.size ? next : best);
+}
+
+export function byPrice(values: ReadonlyMap<string, number>, direction: 1 | -1) {
+  return (a: Pick<ItemRecord, 'id'>, b: Pick<ItemRecord, 'id'>) => {
+    const left = values.get(a.id);
+    const right = values.get(b.id);
+    if (left == null) return right == null ? 0 : 1;
+    if (right == null) return -1;
+    return direction * (left - right);
+  };
 }

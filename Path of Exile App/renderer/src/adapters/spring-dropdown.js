@@ -60,7 +60,10 @@ export function mountSpringDropdown(select) {
   search.setAttribute('aria-autocomplete', 'list');
   search.setAttribute('aria-expanded', 'true');
   search.setAttribute('aria-label', `Filter ${label}`);
-  menu.append(search);
+  const count = document.createElement('span');
+  count.className = 'spring-dropdown-count';
+  count.setAttribute('role', 'status');
+  menu.append(search, count);
   const list = document.createElement('div');
   list.className = 'spring-dropdown-options';
   list.setAttribute('role', 'listbox');
@@ -266,6 +269,16 @@ export function mountSpringDropdown(select) {
     select.focus();
     start();
   }
+  function optionText(host, text, query) {
+    const index = query ? text.toLowerCase().indexOf(query) : -1;
+    if (index < 0) {
+      host.textContent = text;
+      return;
+    }
+    const match = document.createElement('mark');
+    match.textContent = text.slice(index, index + query.length);
+    host.append(text.slice(0, index), match, text.slice(index + query.length));
+  }
   function renderRows() {
     list.querySelector('.spring-dropdown-empty')?.remove();
     list.querySelectorAll('.spring-dropdown-group').forEach((el) => el.remove());
@@ -274,10 +287,16 @@ export function mountSpringDropdown(select) {
     const query = search.value.trim().toLowerCase();
     const options = [...select.options].filter(
       (o) => !o.hidden && !o.parentElement?.hidden && (o.textContent.toLowerCase().includes(query) ||
-        o.dataset.meta?.toLowerCase().includes(query)),
+        o.dataset.meta?.toLowerCase().includes(query) || o.dataset.description?.toLowerCase().includes(query)),
     );
     search.hidden = select.options.length < 12;
     const visible = options.slice(0, 200);
+    count.hidden = search.hidden || !options.length;
+    const limited = visible.length < options.length;
+    count.textContent = limited ? visible.length + ' of ' + options.length : String(options.length);
+    count.setAttribute('aria-label', (limited ? 'Showing ' + visible.length + ' of ' : '') +
+      options.length + (options.length === 1 ? ' option' : ' options'));
+    search.style.paddingRight = count.hidden ? '' : 'calc(' + count.textContent.length + 'ch + 30px)';
     const selected = options.find((option) => option.selected);
     if (selected && !visible.includes(selected)) visible[visible.length - 1] = selected;
     let lastGroup = '',
@@ -322,16 +341,16 @@ export function mountSpringDropdown(select) {
         text.className = 'spring-dropdown-option-text';
         const effect = document.createElement('span');
         effect.className = 'spring-dropdown-option-effect';
-        effect.textContent = description || option.textContent;
+        optionText(effect, description || option.textContent, query);
         const meta = document.createElement('span');
         meta.className = 'spring-dropdown-option-meta';
-        meta.textContent = detail;
+        optionText(meta, detail, query);
         if (!description) {
           el.setAttribute('aria-label', option.textContent);
           el.setAttribute('aria-description', detail);
         }
         text.append(effect, meta);
-      } else text.textContent = option.textContent;
+      } else optionText(text, option.textContent, query);
       el.append(text);
       const row = {
         el,
@@ -354,10 +373,7 @@ export function mountSpringDropdown(select) {
       empty.textContent = search.value ? 'No matching options' : 'No options available';
       list.append(empty);
     }
-    search.placeholder =
-      select.options.length > 200
-        ? 'Search ' + select.options.length + ' options…'
-        : 'Find an option…';
+    search.placeholder = limited ? 'Filter to narrow…' : 'Find an option…';
     hover = -1;
     position();
     if (rows.length) {

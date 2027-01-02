@@ -5,7 +5,8 @@ import { Layouts } from './features/poe2/studio/Layouts.tsx';
 import { WorkspaceArchive } from './features/poe2/archive/WorkspaceArchive';
 import { LabProvider } from './features/poe2/intelligence/lab';
 import { BuildHistory, HistoryControls } from './features/poe2/studio/BuildHistory';
-import { LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, NotebookPen } from '@/components/ui/icons';
+import { KeyboardGuide } from './KeyboardGuide';
+import { Keyboard, LayoutGrid, LayoutDashboard, Workflow, Columns2, CloseIcon, ArrowLeftRight, NotebookPen } from '@/components/ui/icons';
 import { SpringSelect } from '@/components/ui/spring-select';
 import { QuickFork } from './features/poe2/studio/QuickFork';
 import { QuickCapture } from './features/poe2/notes/QuickCapture';
@@ -104,6 +105,7 @@ export function App() {
   const [route, setRoute] = useState<Route>(() =>
     readRoute() === 'settings' || (!location.hash && !location.search) ? lastRoute() : readRoute(),
   );
+  const [guideOpen, showGuide] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(() => readRoute() === 'settings');
   const [pinned, pin] = useState<Exclude<Route, 'settings'> | null>(null);
   const workspace = useRef<HTMLDivElement>(null);
@@ -277,10 +279,23 @@ export function App() {
           <SpringSelect value={route} aria-label="Left pane" onChange={event => { location.hash = event.target.value; }}>
             {routes.filter(([id]) => id !== split && id !== 'settings').map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </SpringSelect>
-          <Button variant="ghost" size="sm" className="split-ratio" title="Reset to equal widths"
-            aria-label="Reset to equal widths" onClick={() => adjust(50)}>
-            {ratio} / {100 - ratio}
-          </Button>
+          <div className="split-balance" role="group" aria-label="Pane widths">
+            <Button variant="ghost" size="icon-sm" title={ratio === maxShare ? 'Restore equal pane widths' : 'Widen left pane to ' + maxShare + '%'}
+              aria-label="Widen left pane" aria-pressed={ratio === maxShare} onClick={() => adjust(ratio === maxShare ? 50 : maxShare)}>
+              <span className="split-meter split-preset-left" aria-hidden="true"><i/><i/></span>
+            </Button>
+            <Button variant="ghost" size="sm" className="split-ratio" title="Reset to equal widths"
+              aria-label="Reset to equal widths" aria-description={ratio + '% left, ' + (100 - ratio) + '% right'}
+              onClick={() => adjust(50)}>
+              <span>{ratio}</span>
+              <span className="split-meter" aria-hidden="true"><i/><i/></span>
+              <span>{100 - ratio}</span>
+            </Button>
+            <Button variant="ghost" size="icon-sm" title={ratio === minShare ? 'Restore equal pane widths' : 'Widen right pane to ' + maxShare + '%'}
+              aria-label="Widen right pane" aria-pressed={ratio === minShare} onClick={() => adjust(ratio === minShare ? 50 : minShare)}>
+              <span className="split-meter split-preset-right" aria-hidden="true"><i/><i/></span>
+            </Button>
+          </div>
           <Button variant="ghost" size="icon-sm" title="Swap panes" aria-label="Swap panes"
             onClick={() => { if (route !== 'settings') pin(route); setPreferredRatio(100 - preferredRatio); location.hash = split; }}>
             <ArrowLeftRight size={15}/></Button>
@@ -327,12 +342,17 @@ export function App() {
             <small className="settings-version" title="Pinned game data · Independent engine · Partial coverage">
               {poe2Patch}
             </small>
+            <Button className="shortcuts-trigger" variant="ghost" size="sm" aria-label="Keyboard shortcuts"
+              title="Keyboard shortcuts (?)" onClick={() => showGuide(true)}>
+              <Keyboard size={16} aria-hidden="true"/><span>Shortcuts</span>
+            </Button>
             <DeveloperPanel/>
             <DialogDescription className="sr-only">Appearance, display, build transfer and workspace backup</DialogDescription>
           </DialogHeader>
           <SettingsPage><BuildTransfer/><WorkspaceArchive/></SettingsPage>
         </DialogContent>
       </Dialog>
+      <KeyboardGuide route={route} split={split} open={guideOpen} onOpenChange={showGuide}/>
     </div></ItemWorkspace></BuildHistory></LabProvider>
   );
 }

@@ -134,6 +134,10 @@ async function chooseTheme(page, theme, leaveOpen = false) {
   await picker.selectOption(theme);
   await page.waitForFunction(themeName => document.documentElement.dataset.interface === themeName, theme);
   assert.equal(await picker.inputValue(), theme, `Settings selector applies ${theme}`);
+  const previews = dialog.locator('.interface-theme-previews');
+  assert.equal(await previews.locator('.preview-pane:visible').count(), interfaceChoices.length);
+  assert.equal(await previews.locator('[aria-pressed=true]').count(), 1);
+  assert.ok(await previews.locator('.interface-preview-' + theme).getAttribute('aria-pressed') === 'true');
   assert.equal(await page.evaluate(() => localStorage.getItem('poe-companion.theme.v1')), savedTheme, 'Interface change preserves saved palette and font overrides');
   assert.deepEqual(await page.evaluate(() => Object.fromEntries(['poe-companion.poe2.build.v1', 'poe-companion.poe2.item-vault.v1'].map(key => [key, localStorage.getItem(key)]))), savedUserData, 'Interface change preserves build and item vault saves');
   if (!leaveOpen) {
@@ -362,6 +366,7 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-interface'), 'carbon', 'fresh isolated profile starts in Carbon');
 
   // Keep prior user palette and font preferences intact through both interface changes.
+  assert.match(await page.evaluate(() => getComputedStyle(document.body).fontFamily), /^Georgia,/);
   const preferences = await settings(page);
   const sections = preferences.getByRole('navigation', { name: 'Settings sections' });
   for (const name of ['Display', 'Build transfer', 'Workspace backup', 'Appearance']) {

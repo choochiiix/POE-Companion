@@ -5,7 +5,22 @@ import { tagsOf } from './indexing.ts';
 export type AgendaTask = { marker: number; text: string; done: boolean; heading?: string; depth: number };
 export type AgendaNote = { note: Note; tags: string[]; tasks: AgendaTask[]; done: number };
 
+export type TaskScope = 'open' | 'done' | 'all';
+
+export function inTaskScope(task: AgendaTask, scope: TaskScope) {
+  return scope === 'all' || task.done === (scope === 'done');
+}
+
+export function taskCountLabel(count: number, scope: TaskScope) {
+  const label = scope === 'open' ? 'open' : scope === 'done' ? 'completed' : count === 1 ? 'task' : 'tasks';
+  return count + ' ' + label;
+}
+
 export function agendaTasks(body: string): AgendaTask[] {
+  return tasksInBlocks(parseNote(body));
+}
+
+export function tasksInBlocks(parsed: Block[]): AgendaTask[] {
   const tasks: AgendaTask[] = [];
   function walk(blocks: Block[], inherited: string | undefined, depth: number) {
     let heading = inherited;
@@ -22,7 +37,7 @@ export function agendaTasks(body: string): AgendaTask[] {
       }
     }
   }
-  walk(parseNote(body), undefined, 0);
+  walk(parsed, undefined, 0);
   return tasks.sort((a, b) => a.marker - b.marker);
 }
 

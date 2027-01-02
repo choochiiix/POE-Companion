@@ -1,3 +1,4 @@
+import { matchParts, normalize } from '../discovery/search.ts';
 import { matchesScoutLines } from '../item-scout/model.ts';
 import type { ItemModLine, ItemRecord } from '../items-types.ts';
 
@@ -11,7 +12,7 @@ export const orders = ['Catalog order', 'Name A–Z', 'Level ↑', 'Level ↓', 
 export type CatalogOrder = typeof orders[number];
 
 type Test = (item: ItemRecord, mods: ItemModLine[], context: CatalogContext) => boolean;
-type Clause = { test: Test; perVariant: boolean };
+type Clause = { test: Test; perVariant: boolean; positiveTerm?: string };
 const contains = (source: string, value: string) => source.toLowerCase().includes(value);
 const fields = new Map([
   ['str', 'strength'], ['dex', 'dexterity'], ['int', 'intelligence'], ['level', 'level'],
@@ -96,11 +97,11 @@ function tokenize(search: string): string[][] {
   return groups;
 }
 
-type QueryPlan = { error: string; advanced: boolean; groups: Clause[][] };
+type QueryPlan = { error: string; advanced: boolean; groups: Clause[][]; words?: string[] };
 export function parseQuery(input: string): QueryPlan {
   const search = input.trim();
   if (!search || !/(?:[":|]|(?:^|\s)-\S|(?:level|drop|str|int|dex)[<>=])/i.test(search)) {
-    return { error: '', advanced: false, groups: [] };
+    return { error: '', advanced: false, groups: [], words: search.toLowerCase().split(/\s+/).filter(word => word.length >= 3) };
   }
   try {
     const groups = tokenize(search).map(group => group.map(raw => {
@@ -108,7 +109,9 @@ export function parseQuery(input: string): QueryPlan {
       const token = negative ? raw.slice(1) : raw;
       const test = testFor(token);
       return { test: negative ? (item, mods, context) => !test(item, mods, context) : test,
-        perVariant: /^(mod|stat):/.test(token) } satisfies Clause;
+        perVariant: /^(mod|stat):/.test(token),
+        positiveTerm: !negative && /^(mod|stat):/.test(token) ? token.slice(token.indexOf(':') + 1) : undefined,
+      } satisfies Clause;
     }));
     return { groups, advanced: true, error: '' };
   } catch (error) {
@@ -141,5 +144,32 @@ export function searchCatalog(rows: ItemRecord[], plan: QueryPlan, context: Cata
   if (order === 'Drop level ↑') {
     results.sort((a,b) => (a.dropLevel ?? Infinity) - (b.dropLevel ?? Infinity));
   }
-  return { results, variants };
+  // Cards and the inspector must describe the same version. Only test the visible cards.
+  const hasModifier = groups.some(group => group.some(clause => clause.positiveTerm));
+  function preview(item: ItemRecord, variantId: string) {
+    if (!hasModifier && !terms.length && !plan.words?.length) return;
+    const variant = item.variants.find(row => row.id === variantId);
+    if (item.variants.length && !variant) return;
+    const lines = variant ? [...variant.implicit, ...variant.explicit] : item.modifiers;
+    if (hasModifier) {
+      for (const group of groups) {
+        const clause = group.find(row => row.positiveTerm);
+        if (!clause?.positiveTerm || !group.every(row => row.test(item, lines, context))) continue;
+        const line = lines.find(row => clause.test(item, [row], context));
+        if (line?.text) return matchParts(line.text, [normalize(clause.positiveTerm)]);
+      }
+    }
+    const identity = [item.name, item.baseType, item.itemClass, item.category].join(' ').toLowerCase();
+    const words = [...terms, ...(plan.words ?? []).filter(word => !identity.includes(word))];
+    if (!words.length) return;
+    let best: ItemModLine | undefined;
+    let score = 0;
+    for (const line of lines) {
+      const text = line.text.toLowerCase();
+      const hits = words.filter(word => text.includes(word)).length;
+      if (hits > score) { best = line; score = hits; }
+    }
+    return best && matchParts(best.text, words.map(normalize));
+  }
+  return { results, variants, preview };
 }
