@@ -4,6 +4,40 @@ The current product is PoE2-only. Earlier dated entries retain evidence from pri
 they are not current feature descriptions or instructions. Use the app README, PoE2 guide and
 current source when a historical entry conflicts with the checked-out implementation.
 
+## January 2, 2027 · PoB2 import ready for review
+
+[PR #49](https://github.com/choochiiix/POE-Companion/pull/49) targets `main`. See the
+[player workflow](POE2.md#import-a-pob2-build) and [I1–I8 review checklist](../../POE2-IMPORT-OVERHAUL.md#delivery-sequence-and-ownership).
+The import preserves original XML, separates editable items from read-only evidence
+and keeps unverified links and unknown nodes visible. Reimport compares local edits
+with the original source and saves a backup before replacing a character.
+
+The representative Monk matched all three attributes and Energy Shield. Investigate
+Life, Mana and Evasion next. Keep the missing nodes and support links pending until
+their identity and eligibility can be verified. Imported totals remain inert.
+
+### Verification on the review branch
+
+- The isolated `npm run verify:integration` passed after regenerating the catalog audit.
+  This preceded the last equipment, encounter and tree changes.
+- Engine and renderer type checks, the production build, `npm test` (2,262 tests),
+  `npm run test:calculations` (606 tests), `npm run poe2:check-independence`,
+  `npm run poe2:workshop:check-coverage` and `npm run poe2:decisions` passed.
+- After the final tree and shared-group changes at `11aed6fc`, the renderer build,
+  33 focused interop tests and the following browser checks passed. Run these from
+  the app directory after building the renderer.
+
+```sh
+node scripts/test-poe2-import-i1.mjs
+node scripts/test-poe2-import-diagnostics.mjs
+node scripts/test-poe2-phase2-roundtrip.mjs
+node scripts/test-poe2-pob-workflow.mjs
+```
+
+The helmet inspection passed in Carbon and Ink at 390, 768 and 1440 pixels.
+The private export, saves and local captures are excluded from the branch.
+Packaged Electron, live Market and release checks were outside this review.
+
 ## December 30, 2026 · Calculation evidence and player decisions
 
 See the [calculation handoff](POE2-CALCULATION-UPGRADE-2026-12-30.md) for the

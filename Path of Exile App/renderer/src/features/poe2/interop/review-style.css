@@ -66,3 +66,8 @@
 .import-review-raw pre { max-height:260px;overflow:auto;font-size:11px; }
 .import-review button:focus-visible,.import-review summary:focus-visible { outline:2px solid var(--accent);outline-offset:-2px; }
 @media(max-width:850px) { .import-review-hero { grid-template-columns:54px minmax(0,1fr); } .import-review-portrait {width:54px;height:66px;} .import-review-validation {grid-column:1/-1;} .import-review-summary>button {padding:6px;} }
+
+.import-review-rolls { padding: 8px 12px; overflow-wrap: anywhere; }
+.import-review-rolls > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 8px; padding-block: 3px; }
+.import-review-rolls small { color: var(--text-muted); }
+.import-review-rolls span { white-space: pre-line; }

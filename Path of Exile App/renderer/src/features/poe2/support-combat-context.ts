@@ -16,6 +16,11 @@ export interface SupportCombatContext {
   hasAnyCharge?: boolean;
   secondsSinceLastSupportedCritical?: number;
   comboBeforeUse?: number;
+  windDancerStacks?: number;
+  critRecently?: boolean;
+  nearbyEnemies?: number;
+  nearbyRareOrUniqueEnemies?: number;
+  usePowerCharges?: boolean;
   oneGrenadeHit?: boolean;
   completeStrikeCombo?: boolean;
   bothRollingSlamImpacts?: boolean;
@@ -64,6 +69,8 @@ export interface Phase33EvaluationContext {
 export const supportContextConditions = [
   ['usedManaFlaskInPast8Seconds', 'Mana Flask used in the past 8 seconds'],
   ['consumedPowerCharge', 'Power Charge consumed on this use'],
+  ['critRecently', 'Player dealt a Critical Hit Recently'],
+  ['usePowerCharges', 'Use Power Charges (scenario preference only)'],
   ['enemyBlinded', 'Enemy blinded'],
   ['enemyIgnited', 'Enemy ignited'],
   ['enemyBleeding', 'Enemy bleeding'],
@@ -125,6 +132,15 @@ export function normalizeSupportCombatContext(value: unknown): SupportCombatCont
   if (typeof row.corpsesConsumedOnUse === 'number' && Number.isSafeInteger(row.corpsesConsumedOnUse) &&
       row.corpsesConsumedOnUse >= 0 && row.corpsesConsumedOnUse <= 10)
     context.corpsesConsumedOnUse = row.corpsesConsumedOnUse;
+  const stages = row.windDancerStacks;
+  if (typeof stages === 'number' && Number.isInteger(stages) && stages >= 0 && stages <= 3)
+    context.windDancerStacks = stages;
+  const total = row.nearbyEnemies, rare = row.nearbyRareOrUniqueEnemies;
+  if (typeof total === 'number' && Number.isSafeInteger(total) && total >= 0 &&
+      (rare === undefined || (typeof rare === 'number' && Number.isSafeInteger(rare) && rare >= 0 && rare <= total))) {
+    context.nearbyEnemies = total;
+    if (typeof rare === 'number') context.nearbyRareOrUniqueEnemies = rare;
+  }
   return context;
 }
 

@@ -415,7 +415,10 @@ try {
     await load({ ...build, equipment: { ...build.equipment, 'ring-two': long } });
     await slot('ring-two').locator('[data-missing=true]').waitFor();
     await board.getByRole('heading', { name: long.name, exact: true }).waitFor();
+    const details = board.getByText('Import and effect details', { exact: true });
+    await details.press('Enter');
     await board.getByText(/Unverified import/).waitFor();
+    await details.press('Enter');
     assert.match(await slot('ring-two').getAttribute('aria-description'), /intelligence|require/i);
     assert.equal(await board.locator('.gear-rolls > div').count(), 14);
     // The unmet Intelligence requirement invalidates the resistance total.

@@ -4,9 +4,19 @@ POE Companion is a Path of Exile 2-only product. The dated counts and verificati
 are snapshots of PoE2 calculation work; records of earlier application scope are retained only as
 historical evidence in the linked handoff and QA documents.
 
-**January 2, 2027 · Planned work.** The [PoB2 import overhaul roadmap](POE2-IMPORT-OVERHAUL.md)
-tracks recovery of equipment, passives, skill groups and encounter settings, with separate
-checks for calculation accuracy. Existing calculation and release gates remain in effect.
+**January 2, 2027 · PoB2 import ready for review.** [PR #49](https://github.com/choochiiix/POE-Companion/pull/49)
+adds local import review, readable equipment rolls, partial build recovery and reimport
+with a backup. See the [player guide](Path%20of%20Exile%20App/docs/POE2.md#import-a-pob2-build)
+and [milestone evidence](POE2-IMPORT-OVERHAUL.md#delivery-sequence-and-ownership).
+
+| Review area | Verified on the representative Monk | Follow-up |
+| --- | --- | --- |
+| I1–I3 · Import and gear | All nine standard items recovered. Dragon Visor shows six affixes and eight stat lines. | Two custom suffixes remain unidentified. Only two items qualify for exact rare editing. |
+| I4–I6 · Build recovery | Nine skill groups, 30 supports, 122 allocations, 22 attribute choices and 12 auxiliary assignments retained. | Resolve 12 support links, 15 missing nodes and seven variant choices. Verify conditional equipment effects. |
+| I7–I8 · Calculations and review | All three attribute totals and 3,607 Energy Shield match. Eight scenario inputs can be applied and restored. | Investigate Life, Mana and Evasion differences, verify damage context and complete rollback testing. |
+
+These results cover one export on the pinned data. Phase 3.4, Phase 4 and release
+gates remain unchanged. Imported totals stay separate from Companion calculations.
 
 **December 23, 2026 · Desktop preview under review.** [PR #29](https://github.com/choochiiix/POE-Companion/pull/29)
 adds a [desktop workspace](Path%20of%20Exile%20App/docs/INNOVATION-LAB.md) around the existing

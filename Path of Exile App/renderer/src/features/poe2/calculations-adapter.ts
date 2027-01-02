@@ -1,3 +1,7 @@
+import { hasWindDancer } from './interop/encounter.ts';
+import { AUGMENT_RULES } from '../../../../crafting-engine/poe2/augment-rules.ts';
+import { specialRolls } from './interop/special-rolls.ts';
+import { martialPassive, placementReview } from './interop/placements.ts';
 import { abyssalSkills } from './tree-positions.generated.ts';
 import { rollingSlamSequence } from './phase33-rolling-slam-profile.ts';
 import { reviewedDelayedArrowSequence, reviewedStrikeSequence } from './phase33-strike-sequence.ts';
@@ -80,7 +84,7 @@ import { isReviewedSupportNonHitClause } from './phase33-support-non-hit-clauses
 import { resolveSupportEffect } from './support-effects.ts';
 import { resolveConditionalSupportedGemLevelBonus, resolveQualityHitEffect, resolveQualityReservationEfficiency, resolveSupportedGemQualityBonus } from './support-quality-effects.ts';
 export { globalItemStat } from '../../../../calculation-engine/poe2/item-stat-mapping.ts';
-import { resolvePoe2Item, resolvePoe2ItemGrantedSkills } from '../../../../calculation-engine/poe2/equipment.ts';
+import { handWrapsBase, resolvePoe2Item, resolvePoe2ItemGrantedSkills } from '../../../../calculation-engine/poe2/equipment.ts';
 import { resolvePoe2EquipmentGrant } from '../../../../calculation-engine/poe2/gem-requirements.ts';
 import { poe2DamageTypes } from '../../../../calculation-engine/poe2/model.ts';
 import { validatePoe2CampaignRewardState } from '../../../../calculation-engine/poe2/campaign.ts';
@@ -776,6 +780,7 @@ export const poe2GemLevelStatScopes: Readonly<Record<string, {
 }>> = {
   'trap_skill_gem_level_+': { label: 'Trap', gemTag: 'trap' },
   'spell_skill_gem_level_+': { label: 'Spell', types: ['Spell'] },
+  'attack_skill_gem_level_+': { label: 'Attack', types: ['Attack'] },
   'melee_skill_gem_level_+': { label: 'Melee', types: ['Melee'] },
   'projectile_skill_gem_level_+': { label: 'Projectile', types: ['Projectile'] },
   'fire_spell_skill_gem_level_+': { label: 'Fire Spell', types: ['Fire', 'Spell'] },
@@ -803,14 +808,14 @@ function gemLevelEffect(line: { text: string; stats?: Array<{ id: string; value:
   }
   if (line.stats?.length) return undefined;
   const match = line.text.trim().match(/^\+(\d+) to Level of all (.+)$/);
-  const scope = match && Object.values(poe2GemLevelStatScopes).find(row => exactScopeLabel(row) === match[2]);
+  const scope = match && Object.values(poe2GemLevelStatScopes).find(row => row.label !== 'Attack' && exactScopeLabel(row) === match[2]);
   return match && scope ? { value: Number(match[1]), ...(scope.types ? { types: scope.types } : {}),
     ...(scope.gemTag ? { gemTag: scope.gemTag } : {}),
     ...(scope.requirementAttribute ? { requirementAttribute: scope.requirementAttribute } : {}) } : undefined;
 }
 
 function equippedGemLevelBonus(build: Poe2CalculationBuild, weaponSet: number, definition: JsonRecord | undefined,
-  requirementWeights: JsonRecord | undefined, gem: JsonRecord | undefined):
+  requirementWeights: JsonRecord | undefined, gem: JsonRecord | undefined, data: Poe2CalculationData | undefined):
   { bonus: number; known: boolean } {
   const types = Array.isArray(definition?.types) && definition.types.length &&
     definition.types.every(type => typeof type === 'string') ? definition.types : undefined;
@@ -819,7 +824,7 @@ function equippedGemLevelBonus(build: Poe2CalculationBuild, weaponSet: number, d
     const item = record(value);
     return item && (!['main-hand', 'off-hand'].includes(slot) || !weapons.some(([activeSlot]) => activeSlot === slot)) ? [item] : [];
   });
-  let bonus = 0;
+  let bonus = types?.includes('Melee') ? transformedGloveBonus(build, data)?.melee ?? 0 : 0;
   let known = true;
   for (const item of [...equipment, ...weapons.map(([, item]) => item)]) {
     // These fields are alternate representations of the same item rolls.
@@ -1038,7 +1043,8 @@ function requirementsForBuild(
       ...(weaponSet !== undefined ? { weaponSet } : {}),
       ...(Array.isArray(base?.tags) ? { weapon: base.tags.includes('weapon') } : {}),
       ...(numberFrom(requirements, ['level']) !== undefined ? { requiredLevel: numberFrom(requirements, ['level']) } : {}),
-      ...(attributes ? { requiredAttributes: attributes } : {}),
+      ...(slot === 'gloves' && martialPassive(build, data?.tree, '39595')
+        ? { requiredAttributes: {} } : attributes ? { requiredAttributes: attributes } : {}),
       ...(allowed ? { allowedSlots: allowed } : {}),
       requirementsKnown: requirements !== undefined && requirementValuesAgree && allowed !== undefined && allowed.length > 0,
     };
@@ -1210,10 +1216,15 @@ function addItemSource(
   const issues: Poe2UnsupportedIssue[] = [];
   const modifiers = normalizedModifiers(item.modifiers, sourceId, unsupported, issues);
   const weaponItem = weaponSet !== undefined;
-  const baseStats = itemBaseStats(item, data);
-  if (item.qualityType || record(record(item.pobReference)?.typedQuality)) {
+  const unscaledBase = ["Armourer's Scrap", "Blacksmith's Whetstone"].includes(String(item.qualityType)) &&
+    Array.isArray(item.rawExplicitRolls) && lookupRows(data?.items, ['bases'], stringValue(item.baseId) ?? '');
+  // Native snapshots carry quality-scaled display bases. Resolve structured equipment from
+  // the pinned unscaled base so final quality rounding happens once, after local rolls.
+  const localItem = unscaledBase ? { ...item, baseStats: unscaledBase.baseStats, qualityType: '' } : item;
+  const baseStats = itemBaseStats(localItem, data);
+  if (localItem.qualityType || record(record(item.pobReference)?.typedQuality)) {
     unsupported.push('Alternate item quality effects are unresolved.');
-  } else if (item.quality !== undefined && ordinaryItemQuality(item) === undefined) {
+  } else if (item.quality !== undefined && ordinaryItemQuality(localItem) === undefined) {
     unsupported.push('Item quality is invalid.');
   }
   const baseId = stringValue(item.baseId) ?? stringValue(item.itemId) ?? stringValue(item.id) ?? '';
@@ -1375,8 +1386,16 @@ function addItemSource(
       const id=sourceId+':socket:'+index
       for(const [line,text] of aug.effects.entries()){
         if(typeof text!=='string')continue
+        const defence = /^(\d+)% increased Armour, Evasion and Energy Shield$/.exec(text)
+        if (defence && !weaponItem) {
+          const pools = (['armour', 'evasion', 'energyShield'] as const).filter(pool => baseStats[pool] !== undefined)
+          for (const pool of pools) modifiers.push({ ...makeModifier(id+':'+line+':'+pool, pool, 'INC', Number(defence[1])), scope: 'local' })
+          if (pools.length) continue
+        }
         const parsed=parsePoe2StatLine(text,id+':'+line)
-        if(parsed.length&&parsed.every(m=>/Resistance$|^(life|mana|spirit)$/.test(m.stat)))modifiers.push(...parsed)
+        if (aug.id === 'Metadata/Items/SoulCores/RuneSpecial24' && sourceId === 'equipment:gloves' &&
+            text === 'Adds 5 to 12 Physical Damage to Attacks' && parsed.length === 1 && parsed[0].skillKind === 'attack') modifiers.push(...parsed)
+        else if(parsed.length&&parsed.every(m=>/Resistance$|^(life|mana|spirit)$/.test(m.stat)))modifiers.push(...parsed)
         else unsupported.push('Socket '+(index+1)+' · '+text)
       }
     }
@@ -1396,7 +1415,7 @@ function addItemSource(
     itemId: stringValue(item.itemId) ?? stringValue(item.id),
     baseId: stringValue(item.baseId),
     alreadyRolled: item.alreadyRolled === true || item.rolled === true || record(item.weapon)?.alreadyRolled === true,
-    quality: ordinaryItemQuality(item),
+    quality: ordinaryItemQuality(localItem),
     baseStats: baseStats as Readonly<Record<string, unknown>>,
     modifiers: localPoolModifiers.map(modifier => ({ ...modifier, scope: 'local' as const })),
     explicit: localLines.map(line => ({ ...line, ...(line.stats ? { stats: line.stats.filter(stat => resolvedLocalItemStat(stat.id, weaponItem, baseStats)).map(stat =>
@@ -1468,9 +1487,56 @@ function pinnedPassiveSkillQuality(build: Poe2CalculationBuild, data: Poe2Calcul
   return Array.isArray(assigned) && assigned.length && !assigned.includes(weaponSet) ? 0 : 2;
 }
 
+function effectiveHandWraps(item: JsonRecord, build: Poe2CalculationBuild, data?: Poe2CalculationData) {
+  const ref = record(item.pobReference);
+  if (item.baseId !== 'Metadata/Items/Armours/Gloves/FourGlovesDexIntAscendancy' ||
+      !martialPassive(build, data?.tree, '39595') || !Array.isArray(ref?.implicit) ||
+      !Array.isArray(ref.properties) || item.alreadyRolled || item.rolled) return item;
+  const inherent = ref.implicit.filter(line => typeof line === 'string' && !line.startsWith('{enchant}{rune}'));
+  const scaled = inherent.length === 2 &&
+    inherent.includes('{unscalable}Has +3 to Evasion Rating per 2 player levels') &&
+    inherent.includes('{unscalable}Has +1 to maximum Energy Shield per 2 player levels')
+    ? handWrapsBase(finite(build.level) ?? 0) : undefined;
+  const rune = AUGMENT_RULES['Metadata/Items/SoulCores/RuneSpecial24'];
+  const target = rune.targets.find(row => row.category === 'Gloves');
+  const enchants = ref.implicit.filter(line => typeof line === 'string' && line.startsWith('{enchant}{rune}'));
+  const verified = target && rune.level !== undefined && (finite(build.level) ?? 0) >= rune.level && ref.properties.includes('Sockets: S') &&
+    ref.properties.filter(line => typeof line === 'string' && line.startsWith('Rune:')).length === 1 &&
+    ref.properties.includes('Rune: ' + rune.name) && enchants.length === 2 &&
+    enchants.includes('{enchant}{rune}' + target.effects[0]) &&
+    enchants.includes('{enchant}{rune}Bonded: ' + target.bonded?.[0]);
+  return { ...item, ...(scaled ? { baseStats: scaled } : {}),
+    ...(verified ? { sockets: [{ id: rune.id, effects: target.effects }] } : {}) };
+}
+
+function transformedRolls(build: Poe2CalculationBuild, data: Poe2CalculationData | undefined) {
+  const gloves = record(record(build.equipment)?.gloves);
+  const ref = record(gloves?.pobReference);
+  if (gloves?.baseType !== 'Fists of Stone' || gloves.baseId !== 'Metadata/Items/Armours/Gloves/FourGlovesDexIntAscendancy' || !martialPassive(build, data?.tree, '39595') ||
+      !Array.isArray(ref?.properties) || !Array.isArray(ref.explicit) ||
+      ![...ref.properties, ...ref.explicit].every(line => typeof line === 'string')) return [];
+  const properties = ref.properties as string[];
+  for (const side of ['Prefix:', 'Suffix:']) {
+    const rows = properties.filter(line => line.startsWith(side));
+    if (rows.length > 3 || new Set(rows.map(line => line.split('}').at(-1))).size !== rows.length) return [];
+  }
+  return specialRolls(properties, ref.explicit, gloves.baseType, finite(gloves.itemLevel) ?? 0);
+}
+
+function transformedGloveBonus(build: Poe2CalculationBuild, data: Poe2CalculationData | undefined) {
+  const special = transformedRolls(build, data);
+  const rows = special.filter(row => row.id === 'HandWrapsGlobalMeleeSkillGemLevel2');
+  if (rows.length !== 1) return;
+  const effects = rows[0].effects;
+  const quality = effects.find(entry => entry.id === 'all_skill_gem_quality_+')?.value;
+  if (quality === undefined || !Number.isInteger(quality) || quality < 10 || quality > 12 ||
+      !effects.some(entry => entry.id === 'melee_skill_gem_level_+' && entry.value === 1)) return;
+  return { quality: Number(quality), melee: 1 };
+}
+
 function effectiveSkillQuality(quality: number, supportQuality: number, build: Poe2CalculationBuild,
   data: Poe2CalculationData | undefined, weaponSet: number): number {
-  return quality + supportQuality + pinnedPassiveSkillQuality(build, data, weaponSet, '34882') +
+  return quality + supportQuality + (transformedGloveBonus(build, data)?.quality ?? 0) + pinnedPassiveSkillQuality(build, data, weaponSet, '34882') +
     pinnedPassiveSkillQuality(build, data, weaponSet, '55582') +
     pinnedPassiveSkillQuality(build, data, weaponSet, '45248');
 }
@@ -1763,7 +1829,7 @@ function skillDamageFromLines(linesValue: unknown, selectedLevel: number): Parti
   return damage;
 }
 
-function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData): {
+export function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData): {
   damage?: Partial<Record<Poe2DamageType, Poe2DamageRange>>;
   damageIssues?: readonly string[];
   baseTime?: number;
@@ -1772,6 +1838,10 @@ function weaponProfile(item: JsonRecord | undefined, data?: Poe2CalculationData)
   weaponBaseAccuracy?: number;
 } {
   if (!item) return {};
+  if (item.qualityType === "Blacksmith's Whetstone" && Array.isArray(item.rawExplicitRolls)) {
+    const base = lookupRows(data?.items, ['bases'], stringValue(item.baseId) ?? '');
+    if (base) item = { ...item, baseStats: base.baseStats, qualityType: '' };
+  }
   const source = { ...itemCatalogRecord(item, data), ...item };
   const profile: ReturnType<typeof weaponProfile> = {};
   const canonicalStats: Record<string, unknown> = {};
@@ -2601,7 +2671,7 @@ function adaptSkills(
     : gemDefinitions.find(row => row.primary === true) ?? (gemDefinitions.length === 1 ? gemDefinitions[0] : undefined);
   const supportBonuses = supportedGemBonuses(selected, roots.find(row => row.id === id), selectedDefinition, data);
   const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, selectedDefinition,
-    record(definition?.requirementWeights), definition);
+    record(definition?.requirementWeights), definition, data);
   const treeGemBonus = passiveGemLevelBonus(build, data, activeWeaponSet, definition);
   let qualityModifiers: Poe2Modifier[] = [];
   if (definition) {
@@ -3142,7 +3212,7 @@ export function reservationGroupsForBuild(
       weaponSet: skillGroupWeaponSet(group), enabled: group.enabled !== false, persistent: false,
     };
     const savedLevel = finite(group.level);
-    const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, primary, record(gem?.requirementWeights), gem);
+    const gemBonus = equippedGemLevelBonus(build, activeWeaponSet, primary, record(gem?.requirementWeights), gem, data);
     const treeGemBonus = passiveGemLevelBonus(build, data, activeWeaponSet, gem);
     const supportBonuses = supportedGemBonuses(group, gem, primary, data);
     const level = savedLevel === undefined || !gemBonus.known || !treeGemBonus.known ? undefined :
@@ -3464,11 +3534,49 @@ export function adaptPoe2Build(
   for (const [slot, itemValue] of Object.entries(equipment)) {
     const item = record(itemValue);
     if (item && !['main-hand', 'off-hand'].includes(slot)) {
-      addItemSource(sources, `equipment:${slot}`, item, data, undefined, bowContext);
+      addItemSource(sources, `equipment:${slot}`, slot === 'gloves' ? effectiveHandWraps(item, build, data) : item, data, undefined, bowContext);
     }
   }
   for (const [slot, item] of activeWeapons) {
     addItemSource(sources, `weapon-set-${activeWeaponSet}:${slot}`, item, data, activeWeaponSet, bowContext);
+  }
+  const stages = context?.supportCombat?.windDancerStacks;
+  if (stages !== undefined && Number.isInteger(stages) && stages > 0 && stages <= 3 &&
+      hasWindDancer(build.poe2Skills, activeWeaponSet)) {
+    const gem = dataRows(data?.skills, ['gems']).find(row => row.id === 'Metadata/Items/Gem/SkillGemWindDancer');
+    const definition = dataRows(gem, ['skillDefinitions']).find(row => row.id === 'wind_dancer');
+    const set = dataRows(definition, ['statSets']).find(row => row.id === 'WindDancerPlayer');
+    const lines = dataRows(set, ['staticLines']).map(line => record(line.valuesById));
+    if (lines.some(line => line?.wind_dancer_maximum_number_of_stages === 3) &&
+        lines.some(line => line?.['wind_dancer_evasion_rating_+%_final_per_stage'] === 10))
+      addSource(sources, 'skill:wind-dancer:stages', 'skill',
+        [makeModifier('wind-dancer:stages', 'evasion', 'MORE', stages * 10)], []);
+  }
+  const defenceRolls = transformedRolls(build, data).flatMap(row => row.effects)
+    .filter(effect => effect.id === 'hand_wraps_evasion_rating_and_energy_shield_+%_final');
+  if (defenceRolls.length === 1) {
+    const id = 'passive:39595:hand-wraps';
+    addSource(sources, id, 'passive', [
+      makeModifier(id + ':evasion', 'evasion', 'MORE', defenceRolls[0].value),
+      makeModifier(id + ':energyShield', 'energyShield', 'MORE', defenceRolls[0].value),
+    ], []);
+  }
+  for (const rune of placementReview(build, data?.tree)) {
+    if (!rune.effects.length) continue;
+    const id = rune.kind === 'jewel' ? 'jewel:' + rune.slot : 'passive:39552:' + rune.slot;
+    const modifiers: Poe2Modifier[] = [];
+    const unsupported: string[] = [];
+    const issues: Poe2UnsupportedIssue[] = [];
+    for (const [index, effect] of rune.effects.entries()) {
+      const parsed = parsePoe2StatLine(effect, id + ':' + index);
+      if (parsed.length && (rune.kind === 'jewel' || parsed.every(m => /Resistance$/.test(m.stat)))) modifiers.push(...parsed);
+      else if (/^\d+% (?:increased (?:Mana Regeneration|Energy Shield Recharge) Rate|of Physical Damage prevented Recouped as Life)$/.test(effect))
+        issues.push({ effect: rune.name + ' · ' + effect, domains: ['recovery'] });
+      else if (/^Gain \d+% of Damage as Extra Cold Damage$/.test(effect))
+        issues.push({ effect: rune.name + ' · ' + effect, domains: ['offence'] });
+      else unsupported.push(rune.name + ' · ' + effect);
+    }
+    addSource(sources, id, 'passive', modifiers, unsupported, issues);
   }
   adaptTree(build, data, sources, warnings, activeWeaponSet, bowContext);
   const timing: SelectedComponents = { selections: [] };

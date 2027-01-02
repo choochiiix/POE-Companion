@@ -111,8 +111,10 @@ path. The engine reports unsupported effects and leaves values unavailable when 
 are missing; it does not claim full game parity. Normal startup, previews and Electron do not
 require or launch Path of Building, Python, Lua or network access.
 
-PoB2 XML and compressed codes are supported as local build input formats. Imported calculated
-totals remain inert metadata. The pinned PoB2 v0.26.0 fixture corpus is an external development
+The [PoB2 import guide](docs/POE2.md#import-a-pob2-build) covers local XML and compressed
+codes, partial recovery, reimport conflicts and encounter settings. See the
+[import roadmap](../POE2-IMPORT-OVERHAUL.md) for verified examples and open mechanics.
+Imported totals remain read-only. The pinned PoB2 v0.26.0 fixture corpus is an external development
 reference only; compare captured values with `npm run poe2:compare-reference`. An optional,
 explicit capture command is documented in [calculation validation](calculation-engine/poe2/validation/README.md);
 it requires a separately staged, hash-verified reference environment and is not part of app

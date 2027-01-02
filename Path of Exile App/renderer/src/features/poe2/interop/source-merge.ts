@@ -1,6 +1,6 @@
 /** Preserve source-only configurations without overlaying the edited active build. */
 export function preserveInactiveSource(doc: Document | undefined, firstFreeItemId: number) {
-  const result = { specs: [] as string[], activeSpecChildren: [] as string[], skillSets: [] as string[], itemSets: [] as string[], items: [] as string[], configSets: [] as string[], notes: [] as string[], rootChildren: [] as string[], issues: [] as string[], skillId: '1', itemId: '1', configId: '1' };
+  const result = { specs: [] as string[], activeSpecChildren: [] as string[], activeSlots: [] as string[], skillSets: [] as string[], itemSets: [] as string[], items: [] as string[], configSets: [] as string[], notes: [] as string[], rootChildren: [] as string[], issues: [] as string[], skillId: '1', itemId: '1', configId: '1' };
   if (!doc) return result;
   const root = doc.documentElement;
   const serializer = new XMLSerializer();
@@ -80,6 +80,12 @@ export function preserveInactiveSource(doc: Document | undefined, firstFreeItemI
   result.configSets = config.inactive.map(serialize);
 
   const active = equipment.sets.find(set => set.getAttribute('id') === equipment.activeId) ?? equipment.parent;
+  for (const slot of active?.querySelectorAll(':scope > Slot') ?? []) {
+    if (!/^(?:Flask [12]|Charm [1-6])$/.test(slot.getAttribute('name') ?? '')) continue;
+    const clone = cloneWithItemReferences(slot);
+    if (clone) result.activeSlots.push(serialize(clone));
+    else result.issues.push('A belt slot had a missing source item and was not exported.');
+  }
   const activeRefs = new Set([...(active?.querySelectorAll(':scope > Slot') ?? [])].map(slot => slot.getAttribute('itemId') ?? '0'));
   const allRefs = new Set(equipment.sets.flatMap(set => [...set.querySelectorAll(':scope > Slot')].map(slot => slot.getAttribute('itemId') ?? '0')));
   for (const set of equipment.inactive) {

@@ -498,3 +498,8 @@ button.swap-target[aria-pressed=true] {
   .swap-target strong { font-size: 1rem; }
   .swap-impact .decision-actions .ui-button { flex: 1 1 42%; }
 }
+
+.swap-goals :is(.swap-before, .swap-reading b, .swap-goal) {
+  font-family: 'IBM Plex Sans Variable', 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+}

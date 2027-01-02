@@ -351,6 +351,7 @@
 .gear-warning, .gear-notes { color: var(--warning); font-size: var(--text-xs); margin: 0; }
 .gear-notes { color: var(--text-muted); }
 .gear-warning p, .gear-notes p { margin: 5px 0; }
+.gear-technical { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 .gear-link {
   display: flex;
   align-items: center;
@@ -813,3 +814,9 @@ button.gear-res-row { align-items: center; min-height: 31px; }
 :root[data-interface='ink'] .gear-swap-pair > div,
 :root[data-interface='ink'] .gear-swap > :is(.gear-swap-mods, .gear-swap-warnings),
 :root[data-interface='ink'] .gear-swap-evidence { border-radius: 0; }
+
+/* Georgia's proportional figures cannot align compared values on Windows. */
+.gear-board .gear-totals dd, .gear-board .gear-res-row strong, .gear-board .gear-stat strong {
+  font-family: 'IBM Plex Sans Variable', 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+}

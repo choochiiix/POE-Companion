@@ -1,3 +1,5 @@
+import { OriginalComparison } from './interop/OriginalComparison';
+import { reimportPlan } from './interop/reimport';
 import type { SkillsSnapshot } from './skills-types';
 import { targetGearPlan } from './target/gear-model';
 import { targetGemPlan } from './target/gems-model';
@@ -13,7 +15,7 @@ import { EQUIPMENT_SLOTS, getEquippedItem, type Poe2CharacterData } from './char
 import { CaptureItem, ItemLoading, useItemDataDemand, useItems } from './ItemWorkspace';
 import { decodeCode, encodeCode, importPob, importPlan, exportPlan } from './interop/guidance';
 import { mapPob2Build } from './pob2-mapping';
-import { commonEncounter, type ImportedEncounter } from './interop/encounter';
+import { commonEncounter, encounterScenario, encounterReview, hasWindDancer, type ImportedEncounter } from './interop/encounter';
 import type { MappingReport } from './interop/report';
 import { ImportReview } from './interop/ImportReview';
 import { useItemVault } from './item-vault/provider';
@@ -54,6 +56,9 @@ export function ForeignTransfer({ initiallyOpen = false, purpose }: { initiallyO
 
 function Transfer({ purpose }: { purpose?: ImportPurpose }) {
   const lab = useLab();
+  const windActive = hasWindDancer(lab.build.poe2Skills, lab.build.weaponSet);
+  const conditions = encounterScenario(lab.build.importedEncounter as ImportedEncounter | undefined, windActive);
+  const [previous, restore] = useState<{ id: string; encounter: typeof lab.encounter; keys: Array<keyof typeof conditions> }>();
   const { target } = useTarget();
   const { data, error, retry } = useCalculationData();
   const buildName = lab.entries.find(entry => entry.id === lab.id)!.name;
@@ -70,12 +75,14 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
     activeConfigId?: string;
     source: 'Native build JSON' | 'PoB2' | 'GGG guidance';
     baseRevision: string;
+    merge?: ReturnType<typeof reimportPlan>;
   };
   const [proposal, show] = useState<PreparedImport>();
   const [file, save] = useState<ReturnType<typeof exportPlan>>();
   const [pobExport, setPobExport] = useState<{ xml: string; code: string; omissions: string[] }>();
   const [unequippedSelection, selectUnequipped] = useState<string[]>([]);
   const [selectedConfig, setSelectedConfig] = useState('');
+  const [keepEdits, setKeepEdits] = useState(true);
   const [confirmReplace, setConfirmReplace] = useState(false);
   const vault = useItemVault();
   const { data: itemData } = useItems();
@@ -100,6 +107,7 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
     selectUnequipped([]);
     setSelectedConfig('');
     setConfirmReplace(false);
+    setKeepEdits(true);
     say('');
   }
 
@@ -144,7 +152,19 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
         }
       } else { imported = importPob(raw.startsWith('<') ? raw : await decodeCode(raw), local); source = 'PoB2'; }
       if (current === token.current) {
-        show({ ...imported, source, baseRevision, build: validateBuild(imported.build) });
+        const original = (lab.build.pobSource as { xml?: unknown } | undefined)?.xml;
+        let merge: PreparedImport['merge'];
+        if (source === 'PoB2' && Array.isArray(original) && original.every(chunk => typeof chunk === 'string') &&
+            lab.build.className === imported.build.className && lab.build.ascendancy === imported.build.ascendancy) {
+          try {
+            const baseline = importPob(original.join(''), local).build;
+            const plan = reimportPlan(baseline, lab.build, imported.build);
+            if (plan.kept.length) merge = { ...plan, build: validateBuild(plan.build) };
+          } catch {
+            imported.omissions.push('The original source could not be compared. Re-import replaces the selected build after saving a backup.');
+          }
+        }
+        show({ ...imported, source, baseRevision, merge, build: validateBuild(imported.build) });
         say('Import checked. Review the changes and any missing data below.');
         setSelectedConfig(typeof imported.activeConfigId === 'string' ? imported.activeConfigId : '');
       }
@@ -290,6 +310,12 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
             Re-import into current character…
           </Button> : <div className="poe2-foreign-reimport" role="group" aria-label="Confirm re-import">
             <p>This updates the selected character. A separate copy of its current build will be saved first. Its target pairing and private notes stay with the selected character.</p>
+            {proposal.merge && <>
+              <label><input type="checkbox" checked={keepEdits} onChange={event => setKeepEdits(event.target.checked)}/>
+                Keep local edits to {proposal.merge.kept.join(', ')}</label>
+              {!!proposal.merge.conflicts.length && <p role="status">Changed on both sides: {proposal.merge.conflicts.join(', ')}.
+                {keepEdits ? ' Your local versions will be kept.' : ' Imported versions will replace them.'}</p>}
+            </>}
             <Button variant="ghost" onClick={() => setConfirmReplace(false)}>Keep current plan</Button>
             <Button onClick={() => {
               try {
@@ -298,7 +324,9 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
                   say('The selected character changed after this preview. Review the import again before re-importing.'); return;
                 }
                 const config = proposal.configurations?.find(row => row.id === selectedConfig);
-                if (!active || !lab.reimport(config ? { ...proposal.build, importedEncounter: config.encounter } : proposal.build)) {
+                const next = keepEdits && proposal.merge ? proposal.merge.build : proposal.build;
+                const applyConfig = config && (!keepEdits || !proposal.merge?.kept.includes('importedEncounter') || selectedConfig !== proposal.activeConfigId);
+                if (!active || !lab.reimport(applyConfig ? { ...next, importedEncounter: config.encounter } : next)) {
                   say('Could not preserve the earlier build. Review the Lab warning before trying again.'); return;
                 }
                 reset();
@@ -331,13 +359,40 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
           <p>Download the unchanged source attached to this build.</p>
           <Button variant="outline" onClick={() => downloadText('Original-imported-source.xml', ((lab.build.pobSource as { xml: string[] }).xml).join(''))}>Download original XML</Button>
         </details>}
+      <OriginalComparison build={lab.build} data={local} encounter={lab.encounter}/>
       {Boolean(lab.build.importedEncounter) && <details className="poe2-foreign-original">
-        <summary>Imported encounter · inactive</summary>
-        <pre>{JSON.stringify(lab.build.importedEncounter, null, 2)}</pre>
+        <summary>Imported encounter · source values</summary>
+        {encounterReview(lab.build.importedEncounter as ImportedEncounter, windActive).map((row, i) =>
+          <p key={i}>{row.label} · {row.display} · {row.status}</p>)}
+        {Object.keys(conditions).length > 0 && <>
+          <p>Preview changes to the current Lab encounter</p>
+          {Object.entries(conditions).map(([key,value]) => <p key={key}>
+            {({enemyBleeding:'Enemy bleeding',enemyIgnited:'Enemy ignited',targetChilled:'Enemy chilled',critRecently:'Critical hit recently',usePowerCharges:'Use Power Charges',nearbyEnemies:'Nearby enemies',nearbyRareOrUniqueEnemies:'Nearby rare or unique enemies',windDancerStacks:'Wind Dancer stages'} as Record<string,string>)[key]}
+            {' · '}{typeof value === 'number' ? value : value ? 'On' : 'Off'}
+          </p>)}
+          <Button variant="outline" onClick={() => {
+            const keys = Object.keys(conditions) as Array<keyof typeof conditions>;
+            restore(previous?.id === lab.id ? { ...previous, keys: [...new Set([...previous.keys, ...keys])] } :
+              { id: lab.id, encounter: lab.encounter, keys });
+            lab.setEncounter({ ...lab.encounter, supportCombat: { ...lab.encounter.supportCombat, ...conditions } });
+            say('Applied the listed scenario inputs. Other source inputs remain inactive.');
+          }}>Apply listed conditions</Button>
+          {previous?.id === lab.id && <Button variant="outline" onClick={() => {
+            const supportCombat = { ...lab.encounter.supportCombat };
+            for (const key of previous.keys) {
+              const before = previous.encounter.supportCombat?.[key];
+              if (before === undefined) delete supportCombat[key];
+              else Object.assign(supportCombat, { [key]: before });
+            }
+            lab.setEncounter({ ...lab.encounter, supportCombat });
+            restore(undefined);
+          }}>Restore previous encounter</Button>}
+        </>}
+        <details><summary>All source inputs</summary><pre>{JSON.stringify(lab.build.importedEncounter, null, 2)}</pre></details>
         {commonEncounter(lab.build.importedEncounter as ImportedEncounter) ?
           <Button onClick={() => {
             const value = commonEncounter(lab.build.importedEncounter as ImportedEncounter);
-            if (value) { lab.setEncounter(value); say('Imported encounter applied to this Lab session.'); }
+            if (value) { lab.setEncounter({ ...lab.encounter, ...value }); say('Imported encounter applied to this Lab session.'); }
           }}>Apply to Lab session</Button> :
           <p>The imported values are incomplete or use different enemy resistance channels; the current Lab controls cannot apply them as one value.</p>}
       </details>}

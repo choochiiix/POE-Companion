@@ -1,0 +1,23 @@
+Rarity: RARE
+Dragon Visor
+Grinning Mask
+Prefix: {range:0.5}LocalIncreasedEvasionAndEnergyShield7
+Prefix: {range:0.6,0.8}LocalIncreasedEvasionAndEnergyShieldAndMana5
+Prefix: {range:0,0.25}LocalIncreasedEvasionAndEnergyShieldAndLife5
+Suffix: {range:0}FireResist7
+Suffix: {range:1}ColdResist5
+Suffix: {range:1}LightningResist8
+Item Level: 82
+Quality: 20
+Sockets: S
+Rune: Greater Iron Rune
+Implicits: 1
+{enchant}{rune}18% increased Armour, Evasion and Energy Shield
+{prefix}{range:0.5}(92-100)% increased Evasion and Energy Shield
+{prefix}{range:0.6}(33-38)% increased Evasion and Energy Shield
+{prefix}{range:0}(33-38)% increased Evasion and Energy Shield
+{prefix}{range:0.25}+(33-41) to maximum Life
+{prefix}{range:0.8}+(27-32) to maximum Mana
+{suffix}{range:0}+(36-40)% to Fire Resistance
+{suffix}{range:1}+(26-30)% to Cold Resistance
+{suffix}{range:1}+(41-45)% to Lightning Resistance

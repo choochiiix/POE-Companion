@@ -40,8 +40,17 @@ const armour = new Set([
   'targe', 'crestshield', 'buckler', 'focus',
 ]);
 
-function itemClass(item: Item): string {
+function itemClass(item: Pick<Item, 'base'>): string {
   return item.base.itemClass.toLowerCase().replace(/[_-]/g, ' ').trim();
+}
+
+/** Ordinary equipment quality has one currency per class. Never infer a catalyst. */
+export function equipmentQualityCurrency(base: Item['base']): string | undefined {
+  const cls = itemClass({ base });
+  if (martial.has(cls)) return martialQualityName;
+  if (caster.has(cls)) return casterQualityName;
+  if (armour.has(cls)) return armourQualityName;
+  return undefined;
 }
 
 function isCatalyst(name: string): boolean {
@@ -72,9 +81,7 @@ export function canApplyQuality(_engine: Engine, item: Item, name: string): stri
   if (!qualityNames.includes(name)) return 'Unknown quality currency.';
   const cls = itemClass(item);
   const eligible =
-    (name === martialQualityName && martial.has(cls)) ||
-    (name === casterQualityName && caster.has(cls)) ||
-    (name === armourQualityName && armour.has(cls)) ||
+    name === equipmentQualityCurrency(item.base) ||
     (name === flaskQualityName && (cls === 'lifeflask' || cls === 'manaflask')) ||
     (name === gemQualityName && (cls === 'active skill gem' || cls === 'meta skill gem') &&
       item.base.id.startsWith('Metadata/Items/Gems/') && !item.base.id.includes('Ascendancy')) ||

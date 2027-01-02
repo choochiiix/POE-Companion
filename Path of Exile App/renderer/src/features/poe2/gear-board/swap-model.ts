@@ -1,6 +1,23 @@
+import { pobDisplay } from '../interop/pob-rolls.ts';
 import { isRecord, type Poe2ItemRecord } from '../character-model.ts';
 
 type Modifier = { band: string; text: string };
+/** Source wording is display evidence only; it does not establish an applied modifier. */
+export function inspectionLines(item: Poe2ItemRecord | null): Modifier[] {
+  const reference = item && isRecord(item.pobReference) ? item.pobReference : null;
+  if ((Array.isArray(item?.rawExplicitRolls) && !(Array.isArray(item?.unresolvedLines) && item.unresolvedLines.length)) || !reference || !Array.isArray(reference.implicit) || !Array.isArray(reference.explicit))
+    return modifierLines(item);
+  return (['implicit', 'explicit'] as const).flatMap(key => {
+    const band = key === 'implicit' ? 'Implicit' : 'Explicit';
+    return (reference[key] as unknown[]).flatMap(line => {
+      if (typeof line !== 'string') return [];
+      const text = pobDisplay(line).trim();
+      // PoB's slot and state metadata belongs in the technical source, not the roll list.
+      return text && !/^(?:Prefix|Suffix):/i.test(text) ? [{ band, text }] : [];
+    });
+  });
+}
+
 export function modifierLines(item: Poe2ItemRecord | null): Modifier[] {
   if (!item) return [];
   function group(key: string, band: string) {
@@ -8,7 +25,8 @@ export function modifierLines(item: Poe2ItemRecord | null): Modifier[] {
     const rows = typeof raw === 'string' ? raw.split(/\r?\n/) : raw;
     return Array.isArray(rows) ? rows.flatMap(line => {
       const text = typeof line === 'string' ? line : isRecord(line) && typeof line.text === 'string' ? line.text : '';
-      return text.trim() ? [{ band, text: text.trim() }] : [];
+      const label = isRecord(line) && line.affixType === 'prefix' ? 'Prefix' : isRecord(line) && line.affixType === 'suffix' ? 'Suffix' : band;
+      return text.trim() ? [{ band: label, text: text.trim() }] : [];
     }) : [];
   }
   const rows = [...group('implicit', 'Implicit'), ...group('explicit', 'Explicit')];

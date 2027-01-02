@@ -35,6 +35,7 @@ function checkFor(decision: Decision, key: GoalKey) {
 function exactDraft(data: ItemData, item: Poe2ItemRecord): ExactDraft | undefined {
   const recovered = recoverRollDraft(data, item);
   if (recovered) return recovered;
+  if (item.pobReference) return;
   const raw = item as Record<string, unknown>;
   if (raw.rarity !== 'Rare' || typeof raw.baseId !== 'string' || raw.quality !== undefined && raw.quality !== 0 ||
       !Number.isSafeInteger(raw.itemLevel) || !Array.isArray(raw.rawExplicitRolls)) return;

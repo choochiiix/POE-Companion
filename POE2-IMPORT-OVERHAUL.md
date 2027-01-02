@@ -1,10 +1,91 @@
 # PoB2 import overhaul
 
-**January 2, 2027 · Development plan · Implementation pending**
+**January 2, 2027 · Ready for review · Follow-up work open**
 
-Baseline commit `e9668554` on [the project roadmap](POE2-PROJECT-ROADMAP.md). This plan
-defines a workstream within the existing product and calculation milestones. It grants
-no release credit and describes no changes to existing saves.
+The [project roadmap](POE2-PROJECT-ROADMAP.md) tracks the broader calculation and
+release gates. This document separates the implementation under review from the
+historical investigation at `e9668554`. Existing saves require no migration.
+
+## Implementation evidence for [PR #49](https://github.com/choochiiix/POE-Companion/pull/49)
+
+The baseline below remains historical. The following checks used the pinned 1.0.0
+tree and Hotfix 9 catalogs. The local browser check used an isolated Edge context
+and returned aggregate results only. The private export is excluded from fixtures.
+
+- **I1** covers source paths, bounded diagnostics, occupied slots, reference-only
+  inputs and failed-import isolation. Run `node scripts/test-poe2-import-i1.mjs`
+  from the app after building. Run `node scripts/test-poe2-import-diagnostics.mjs`
+  to exercise the browser parser against source.
+- **I2–I3** reconstruct matching named affixes and retain ambiguous rolls for review.
+  Native recovery checks both the affix definitions and the exported stat lines.
+  Special states and custom suffixes restrict editing. The synthetic helmet test
+  covers the hybrid pairs, source preservation and conflicting text.
+- **I4** recovered nine groups and 30 support instances, including 12 unverified
+  links. Set 3 assignments are source evidence. They do not create another weapon.
+  Regenerate gem metadata with `node scripts/poe2-skills.mjs` followed by
+  `npm run poe2:starters`.
+- **I5** recovered 122 connected allocations and 22 attribute choices. All 15
+  missing IDs are absent from the pinned source node keys and numeric skills.
+  Seven unresolved variants remain associated with pending nodes. No remap or
+  point-budget approval is implied.
+- **I6–I7** retain three jewel placements, five separate ascendancy runes, two
+  charms and two flasks. The three armour pieces reproduced all six local defence
+  values with their physical runes through the production adapter. The body
+  armour requires 50 Dexterity and 50 Intelligence. Regenerate the separate
+  import-only definitions with `node scripts/generate-poe2-import-mods.mjs`.
+- **I8** exposes original comparison values and separates applying supported enemy
+  conditions from saving the character. Comparison totals never become modifiers.
+
+The latest local run resolved 39 of 48 declared affix positions as ordinary rolls.
+Six transformed affixes and an essence were identified separately. Two custom
+suffixes remain unresolved. Two of nine items qualified for exact rare editing.
+All 30 supports were retained, with 18 verified links. The small Time-Lost jewel
+matched nine allocated passives using the [pinned distance multiplier](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/3d6df1a6600976d50131baa5698e606f31e51db5/src/Data/Misc.lua).
+The belt's two charm slots were verified. Re-export retained all 12 auxiliary
+assignments and seven pending variants. Reimport tests cover local slot edits,
+removals, repeated groups and conflicts. Unedited groups assigned to multiple
+sets export once with their original support order. Invalid choices withhold
+the affected allocation and any descendants that lose their path to a root.
+
+Eight scenario values can be applied and restored. Recent critical hits,
+nearby counts and the Power Charge preference record context only. They do
+not infer uptime or actual charges. The block recovery switch remains inert.
+Wind Dancer requires the enabled skill in the selected set and a validated
+stage count, with 10% more Evasion per stage in the pinned definition.
+
+The gear inspector shows the resolved local values and the six helmet affix
+tiers. Reopening the draft retains 635 Evasion and 194 Energy Shield. The two
+rings supplied five attack ranges. A controlled hit with unit effectiveness
+added 10-15 Physical, 22-36 Cold and 2-84 Lightning. The corresponding spell
+received none. The selected Bell component used effective level 23 and quality
+31. Removing the transformed gloves returned it to 22 and 20. Removing the
+weapon instead returned it to 20 and 31. These are component inputs only.
+
+Heart of the Well resolves the four checked templates against the pinned stat
+definitions. Attack Speed and Critical Damage Bonus contribute once. Cold gain
+and Life recoup remain scoped omissions. A second active copy blocks both jewels.
+The test for the synthetic corrupted gem also checks navigation through the
+skills model, inactive set 3 retention and an unsupported component selection.
+
+A local Edge run of the browser parser on synthetic 501-byte and 2,096,469-byte
+documents took 0.7 and 3 ms to decode, 32 and 35 ms to resolve, and 0.4 and 0.2 ms
+to build the review model. The larger fixture pads the notes field. This measures
+size handling, excluding DOM rendering and large numbers of distinct records.
+
+The staff profile independently returned 301-510 Physical damage, 16.9% critical
+chance and 52 Accuracy from the unscaled base and local rolls. Fists of Stone
+used 44 completed level pairs at level 89, giving 158 Evasion and 53 Energy
+Shield with quality. Its verified global multiplier applies separately. The
+physical rune contributes once to attacks. Bonded effects remain inactive.
+The local run reproduced the three attribute totals and 3,607 Energy Shield.
+Life (1,434), Mana (667) and three-stage Evasion (13,160) differ from the
+original (1,527, 700 and 15,205). All three gaps remain open. An exact match
+on another metric does not override its independent eligibility checks.
+
+Remaining gates include other radii and unique jewel variants, flask and charm
+activation, transformed equipment interactions, unresolved supports, broader
+scenario and calculation coverage, and full edit/reimport and rollback verification.
+Full-character parity and release readiness remain unverified.
 
 ## What players should be able to do
 
@@ -13,10 +94,9 @@ can be edited or calculated. Open an item and read its rolls even when a special
 is unsupported. Follow a warning to the affected item, skill, passive or setting.
 Change one thing, compare the result, then reload without losing the source or the edit.
 
-The first delivery should fix the equipment inspection failure. The next delivery
-should restore the playable structure of the build. Full calculation coverage will
-take separate work on individual mechanics. An incomplete import can still be useful
-when the app gives an accurate account of what survived and what depends on missing data.
+The [player workflow](Path%20of%20Exile%20App/docs/POE2.md#import-a-pob2-build)
+explains how to inspect a partial import, save a separate variant, keep local edits
+and review encounter settings before applying them.
 
 ## Evidence and baseline
 
@@ -45,26 +125,20 @@ has been explicitly authorized.
 
 ## Delivery sequence and ownership
 
-Use the IDs below for issues, tests and PR descriptions. Each row is a reviewable
-outcome and can be split into smaller PRs. Record the merged PR, evidence and remaining
-limitations here as work lands. All rows start **planned**.
+All eight milestones have changes in PR #49. The table records what reviewers can
+verify now and which acceptance checks remain open. The sections below retain the
+full criteria for each milestone.
 
-| ID | Outcome | Lead | Depends on | First review evidence |
-| --- | --- | --- | --- | --- |
-| I1 | Reproducible import and truthful coverage | Orchestrator with Frontend | Existing importer | Source-to-result fixture and failed-import safety checks |
-| I2 | Native item reconstruction | Backend with Frontend | I1 | Helmet trace from input to editable draft |
-| I3 | Readable gear and scoped warnings | Frontend | I1, I2 for native edits | Gear inspection, comparison and save/reopen |
-| I4 | Skills, supports and weapon sets | Frontend | I1 | Group-by-group identity and selection checks |
-| I5 | Tree, attributes and ascendancy | Frontend with Backend | I1 | Recovery ledger, connectivity and budget checks |
-| I6 | Jewels, augments, transformations and belt slots | Backend with Frontend | I2, I5 | Placement and activation change tests |
-| I7 | Calculation and encounter integration | Backend | I1, then relevant I2–I6 producers | Per-mechanic contributions and isolated comparisons |
-| I8 | Review, persistence and release verification | Orchestrator with both leads | All preceding evidence | End-to-end fixture matrix and rollback rehearsal |
-
-Start with I1 and the I2–I3 helmet path. I4 and I5 can proceed independently once
-the record format is agreed. Start calculation tests alongside each producer. Build
-review UI incrementally so that players can inspect a partial import at every stage.
-Use Experimental for a bounded investigation if the missing tree IDs or transformed
-equipment cannot be explained from pinned data. Keep one owner per shared file.
+| ID | Outcome | Evidence in review | Open work |
+| --- | --- | --- | --- |
+| I1 | Safe import | Equivalent XML and code previews. Invalid imports preserve storage and crafting state. | Exercise more versions and large reports with many distinct issues. |
+| I2 | Native items | 39 ordinary affixes, six transformed affixes and one essence identified. | Resolve two custom suffixes without inventing IDs. |
+| I3 | Gear inspection | Helmet rolls, tiers, keyboard access and warning details checked in both themes at three widths. | Extend reversible editing beyond the two eligible items. |
+| I4 | Skills | Nine groups and 30 support instances retained. Unchanged shared groups export once. | Verify the 12 withheld links and additional skill parts. |
+| I5 | Tree | 122 connected allocations and 22 choices recovered. Invalid choices are isolated. | Resolve 15 absent IDs and seven overrides. Verify point budgets. |
+| I6 | Equipment dependencies | All 12 auxiliary assignments retained. Socket, radius, unique limit and refund tests pass. | Verify bonded effects, flask and charm activation and further jewel variants. |
+| I7 | Calculations | Six local armour values, staff profile, glove scaling and Wind Dancer stages checked. | Trace the three resource and defence gaps above, then validate damage and timing. |
+| I8 | Review and persistence | Conflict handling, separate backups, stale comparisons and XML/code round trips tested. | Complete the wider fixture matrix and rollback rehearsal before release. |
 
 ## Shared design decisions
 
@@ -353,7 +427,8 @@ An unexplained difference remains open even when the overall result looks close.
 ## Implementation map and verification
 
 Paths below are relative to [Path of Exile App](Path%20of%20Exile%20App/).
-Start with the nearest tests. These are intended checks for future implementation PRs.
+Start with the nearest tests. The [handoff](Path%20of%20Exile%20App/docs/HANDOFF.md)
+records which checks ran on the review branch and when.
 
 | Area | Starting points |
 | --- | --- |

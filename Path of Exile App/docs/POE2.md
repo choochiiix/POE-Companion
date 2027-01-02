@@ -52,6 +52,36 @@ The preview is temporary. It never adds damage to a saved build or changes the u
 
 Ice Shot offers Arrow and Shards. Neither the pinned RePoE skill nor the matching PoB2 gem defines a separate Frozen Shards part. Plague Bearer grants a separate nova, shown as Plague Nova. Fireball includes Projectile, Explosion and Firebolts.
 
+## Import a PoB2 build
+
+1. Open **Settings → Other formats**, paste a PoB2 XML document or compressed code, then
+   choose **Review import**. You can close the preview without changing the working build.
+2. Check **Equipment**, **Skill groups** and **Passive tree** against your current build.
+   **Source details** lists what was recovered and what still needs review. A retained
+   support can occupy a socket while its effects are withheld. Unresolved passive choices
+   stay with the original source.
+3. Choose **Create separate variant** to try the import alongside your working character.
+   To update the selected character instead, choose **Re-import into current character…**.
+   When the original source can be compared, review the fields changed on both sides.
+   **Keep local edits** is selected by default when edits are detected. **Confirm re-import**
+   saves a separate copy of the previous build first. **Keep current plan** cancels the update.
+4. In **Character → Equipment**, select a slot to inspect its rolls and requirements.
+   Open **Affix tiers and ranges** for eligible rolls. **Import and effect details** explains
+   unresolved effects. Expand **Technical source** to see the original item text.
+
+### Encounter settings and original values
+
+Saving a build leaves the Lab encounter alone. Under **Imported encounter · source values**,
+review the proposed settings before choosing **Apply listed conditions**. **Restore previous
+encounter** reverses those changes. Wind Dancer stages require the enabled skill in the
+active weapon set. The Power Charge preference supplies no charge count. Nearby rare and
+unique enemies are included in the total nearby count.
+
+**Original PoB2 comparison values** shows the source snapshot when present. Local edits can
+make it stale. A missing or unverified result appears as unavailable. Use **Download original
+XML** for the unchanged source. **Prepare PoB2 export** creates a separate mapping of the
+current build and reports omissions. Review that list before using the export elsewhere.
+
 ## Calculation scope
 
 Character, build/item previews, comparisons, Combat and Build Intelligence use the independent Companion TypeScript provider (`companion-subset v2`) and pinned local game data. The engine reports its implemented subset and unsupported effects; it does not claim full game parity. PoB2 XML/code imports remain local file interoperability, and imported calculated totals are never used as current results. See [independent calculation validation](../calculation-engine/poe2/validation/README.md) and the [Phase 3 calculation guide](../calculation-engine/poe2/PHASE3.md).

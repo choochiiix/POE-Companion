@@ -39,10 +39,14 @@ interchange. In **Settings → Appearance**, choose Carbon for charcoal panels o
 a near-black workspace. Choose **Restore original theme** if custom colors hide the
 difference. Use **Display** to adjust the text size and density.
 
+To [import a PoB2 build](docs/POE2.md#import-a-pob2-build), open **Settings → Other formats**,
+paste XML or a compressed code and choose **Review import**. Choose **Create separate variant**
+to try the build while keeping your working character unchanged.
+
 Production character, comparison and preview calculations run through the Companion's independent
-TypeScript engine. The calculation model is partial and reports unsupported effects. PoB2 XML or
-compressed codes can be imported as build data; imported totals are not displayed as current
-calculations. Production use does not need a PoB installation, Python, Lua or internet access. See
+TypeScript engine. The calculation model is partial and reports unsupported effects. Original PoB2
+totals are available for comparison only. Production use does not need a PoB installation,
+Python, Lua or internet access. See
 the [calculation validation guide](calculation-engine/poe2/validation/README.md) for captured-
 reference checks.
 

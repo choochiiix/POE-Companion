@@ -1,3 +1,4 @@
+import { placementReview } from './interop/placements';
 import { levelPassiveAllowance } from './progression-evidence.ts';
 import { fitWheel, focusBranch, layoutTree } from './tree-layout';
 import { AscendancyBrowser } from './AscendancyBrowser';
@@ -570,6 +571,10 @@ export default function Tree({ build, patch, active }: Props) {
     const element = canvas.current;
     if (!element || !data) return;
     const highlight = new Set(query.trim() && launcherMode === 'search' ? matches.map(row => row.id) : []);
+    if (!query.trim() && !alternateSelected && inspectedId && viewGraph === nodes) {
+      const jewel = placementReview(build, data).find(row => row.kind === 'jewel' && row.slot === inspectedId);
+      for (const id of jewel?.members ?? []) highlight.add(id);
+    }
     if (alternateSelected) for (const id of alternateRoute?.added ?? []) highlight.add(id);
     const counts = new Map<string, number>();
     for (const id of highlight) {
@@ -581,7 +586,7 @@ export default function Tree({ build, patch, active }: Props) {
     });
     if (overviewView.current) syncOverview(overviewView.current, element, camera.current);
     if (viewGraph === nodes) drawMapPins(element, pinView, camera.current, mapPins.collection);
-  }, [data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, activeRoutePlan, alternateSelected, alternateRoute, routeConstraints, routeGoals, nodes, diffOverlay, visualDiff, heatmap, branchHeat, pinView, mapPins.collection, branches, branchArt, ascId, hoveredBranch, selected]);
+  }, [build, data, displayNodes, viewGraph, allocated, reach, sprites, portrait, matches, query, launcherMode, inspectedId, previewRoute, recommendationPath, hoveredId, activeRoutePlan, alternateSelected, alternateRoute, routeConstraints, routeGoals, nodes, diffOverlay, visualDiff, heatmap, branchHeat, pinView, mapPins.collection, branches, branchArt, ascId, hoveredBranch, selected]);
   useLayoutEffect(() => {
     paint.current = draw;
     redraw();
