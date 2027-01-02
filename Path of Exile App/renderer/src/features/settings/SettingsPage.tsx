@@ -40,6 +40,34 @@ const sections = [
   ['workspace-archive-title', 'Workspace backup', Archive],
 ] as const;
 
+// Mirror the same tree view in every swatch so the surfaces and path colors can be compared.
+function InterfacePreview() {
+  return <svg className="preview-pane" aria-hidden="true" viewBox="0 0 216 68" fill="none">
+    <rect width="216" height="68" fill="var(--preview-bg)"/>
+    <path d="M0 0H44V68H0Z M45 0H216V13H45Z" fill="var(--preview-raised)"/>
+    <path d="M44 0V68M146 13V68M44 13H216" stroke="var(--preview-line)"/>
+    <path d="M7 9H27M7 33H34M7 43H25M7 53H30M52 6H97" stroke="var(--preview-text)" opacity=".48" strokeWidth="2.5"/>
+    <rect x="3" y="17" width="37" height="10" rx="1" fill="var(--preview-accent)" opacity=".2"/>
+    <path d="M3 17V27M8 22H30" stroke="var(--preview-accent)" strokeWidth="2"/>
+    <g transform="translate(95,41)" stroke="var(--preview-line)">
+      <circle r="18"/>
+      {[0, 60, 120, 180, 240, 300].map(angle => <g key={angle} transform={`rotate(${angle})`}>
+        <path d="M0 0V-18L-9 -31M0 -18L9 -31"/>
+        <circle cy="-18" r="3" fill="var(--preview-raised)" stroke="var(--preview-text)" strokeOpacity=".6"/>
+        <circle cy="-10" r="1.7" fill="var(--preview-text)" stroke="none" opacity=".4"/>
+      </g>)}
+      <g stroke="var(--preview-accent)" strokeWidth="1.6" fill="var(--preview-bg)">
+        <path d="M-31 8L-15.6 9L0 0L15.6 -9L31 -8"/>
+        <circle cx="-15.6" cy="9" r="3.5"/><circle cx="15.6" cy="-9" r="3.5"/>
+        <path d="M0 -5L5 0L0 5L-5 0Z" fill="var(--preview-accent)"/>
+      </g>
+    </g>
+    <rect x="152" y="20" width="58" height="41" rx="2" fill="var(--preview-raised)"/>
+    <path d="M159 28H189M159 35H201M159 40H180" stroke="var(--preview-text)" strokeWidth="2.5" opacity=".7"/>
+    <rect x="159" y="47" width="30" height="8" rx="1.5" fill="var(--preview-accent)"/>
+  </svg>;
+}
+
 function paletteStyle(colors: Record<string, string>) {
   return {
     '--swatch-bg': colors['--bg'],
@@ -242,7 +270,7 @@ export default function SettingsPage({ children }: { children?: React.ReactNode 
                 aria-pressed={interfaceChoice === choice}
                 onClick={() => chooseInterface(choice)}
               >
-                <span className="preview-pane" aria-hidden="true"><i/><i/><i/></span>
+                <InterfacePreview/>
                 <strong>{interfaceLabel(choice)}</strong>
                 {interfaceChoice === choice && <Check size={16} aria-hidden="true" />}
               </button>
