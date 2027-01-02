@@ -735,3 +735,36 @@
   .poe2-tree-map-controls .ui-button[data-size='icon-sm'] { width: 34px; }
   .poe2-tree-inspector:not([data-empty=true]) { border-radius: 3px; }
 }
+
+.poe2-tree-map-controls .ui-button[aria-pressed=true] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--selected);
+}
+.tree-overview {
+  position: absolute;
+  z-index: 2;
+  top: 64px;
+  right: 10px;
+  width: min(178px, 32%, 23dvh);
+  padding: 0;
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  box-shadow: 0 5px 18px #0005;
+  cursor: crosshair;
+  touch-action: none;
+  overflow: hidden;
+}
+.tree-overview svg { display: block; width: 100%; pointer-events: none; }
+.tree-overview:hover { border-color: var(--accent); }
+.tree-overview:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.tree-overview:active { cursor: grabbing; }
+@container workspace (max-width: 680px) {
+  .tree-overview { top: 54px; right: 7px; width: min(150px, 32%, 20dvh); }
+  .tree-overview ~ .poe2-tree-inspector:not([data-empty=true])[data-preview-above=true] {
+    top: 54px;
+    width: min(330px, calc(68% - 22px));
+  }
+}
