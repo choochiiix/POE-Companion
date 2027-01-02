@@ -279,10 +279,23 @@ export function App() {
           <SpringSelect value={route} aria-label="Left pane" onChange={event => { location.hash = event.target.value; }}>
             {routes.filter(([id]) => id !== split && id !== 'settings').map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </SpringSelect>
-          <Button variant="ghost" size="sm" className="split-ratio" title="Reset to equal widths"
-            aria-label="Reset to equal widths" onClick={() => adjust(50)}>
-            {ratio} / {100 - ratio}
-          </Button>
+          <div className="split-balance" role="group" aria-label="Pane widths">
+            <Button variant="ghost" size="icon-sm" title={ratio === maxShare ? 'Restore equal pane widths' : 'Widen left pane to ' + maxShare + '%'}
+              aria-label="Widen left pane" aria-pressed={ratio === maxShare} onClick={() => adjust(ratio === maxShare ? 50 : maxShare)}>
+              <span className="split-meter split-preset-left" aria-hidden="true"><i/><i/></span>
+            </Button>
+            <Button variant="ghost" size="sm" className="split-ratio" title="Reset to equal widths"
+              aria-label="Reset to equal widths" aria-description={ratio + '% left, ' + (100 - ratio) + '% right'}
+              onClick={() => adjust(50)}>
+              <span>{ratio}</span>
+              <span className="split-meter" aria-hidden="true"><i/><i/></span>
+              <span>{100 - ratio}</span>
+            </Button>
+            <Button variant="ghost" size="icon-sm" title={ratio === minShare ? 'Restore equal pane widths' : 'Widen right pane to ' + maxShare + '%'}
+              aria-label="Widen right pane" aria-pressed={ratio === minShare} onClick={() => adjust(ratio === minShare ? 50 : minShare)}>
+              <span className="split-meter split-preset-right" aria-hidden="true"><i/><i/></span>
+            </Button>
+          </div>
           <Button variant="ghost" size="icon-sm" title="Swap panes" aria-label="Swap panes"
             onClick={() => { if (route !== 'settings') pin(route); setPreferredRatio(100 - preferredRatio); location.hash = split; }}>
             <ArrowLeftRight size={15}/></Button>

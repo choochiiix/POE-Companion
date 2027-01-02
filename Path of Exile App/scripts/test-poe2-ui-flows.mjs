@@ -121,6 +121,11 @@ async function layouts(page) {
   await open();
   await button(popover, /My passive plan ·/).click();
   assert.equal(await divider.getAttribute('aria-valuenow'), '58');
+  await button(page, 'Widen left pane').press('Enter');
+  assert.equal(await divider.getAttribute('aria-valuenow'), '70');
+  await button(page, 'Widen right pane').click();
+  assert.equal(await divider.getAttribute('aria-valuenow'), '30');
+  await button(page, 'Reset to equal widths').press('Enter');
   await divider.press('Home');
   assert.equal(await divider.getAttribute('aria-valuenow'), '30');
   const original = page.viewportSize();
