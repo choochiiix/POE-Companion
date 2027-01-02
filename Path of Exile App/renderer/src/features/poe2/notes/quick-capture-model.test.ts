@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepareQuickCapture } from './quick-capture-model.ts';
-import { tagsOf } from './indexing.ts';
+import { captureTagChoices, captureTags, prepareQuickCapture } from './quick-capture-model.ts';
+import { notebookTags, tagsOf } from './indexing.ts';
 import type { Note } from './types.ts';
 
 const build={kind:'build' as const,sourceId:'working',title:'Working Character'};
@@ -30,4 +30,15 @@ test('fresh build journal includes a real source link and valid tags',()=>{
   assert.match(result.note.body,/- \[ \] Test boss\n- \[ \] Review mana/);
   assert.throws(()=>prepareQuickCapture(original,{destination:'new',title:'',body:'Idea',tags:'bad/tag',task:false}),/Tags use/);
   assert.throws(()=>prepareQuickCapture(original,{destination:'append:missing',title:'',body:'Idea',tags:'',task:false}),/no longer available/);
+});
+
+test('popular tags count notes and toggle without duplicating manually entered tags',()=>{
+  const tags=notebookTags([note('one','#map #map #boss'),note('two','#map #gear')]);
+  assert.deepEqual(tags,[['map',2],['boss',1],['gear',1]]);
+  const [map,boss]=captureTagChoices('map, #map #maps',tags);
+  assert.equal(map.selected,true);
+  assert.equal(map.next,'#maps');
+  assert.equal(boss.selected,false);
+  assert.deepEqual(captureTags(boss.next),['map','maps','boss']);
+  assert.equal(captureTagChoices('',tags)[0].next,'#map');
 });

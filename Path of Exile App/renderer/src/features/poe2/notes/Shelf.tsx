@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { CloseIcon, FileText, Hash, Plus, SearchIcon, Star, Target } from '@/components/ui/icons';
 import type { Sources } from '../canvas/types';
 import type { Note, NoteLink, Notebook } from './types';
-import { tagsOf, filterNotes } from './indexing';
+import { tagsOf, filterNotes, notebookTags } from './indexing';
 import { Templates } from './Templates.tsx';
 import { Transfer } from './Transfer';
 import { ExampleReference } from './InlineRef';
@@ -30,11 +30,7 @@ export function Shelf({ data, notes, activeId, query, onQuery, onOpen, onCreate,
   const search = useDeferredValue(query);
   const rows = useMemo(() => filterNotes(notes, search).filter(note => scope === 'all' ||
     (scope === 'star' ? note.starred : note.buildId === buildId)).sort(compare), [search, scope, notes, buildId]);
-  const tags = useMemo(() => {
-    const map = new Map<string,number>();
-    for (const note of notes) for (const tag of tagsOf(note)) map.set(tag, (map.get(tag) || 0) + 1);
-    return [...map].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [notes]);
+  const tags = useMemo(() => notebookTags(notes), [notes]);
   return <aside className="journal-shelf" aria-label="Notebook">
     <header>
       <Button size="sm" onClick={() => { choose('all'); onCreate(); }}><Plus size={15}/>New note</Button>

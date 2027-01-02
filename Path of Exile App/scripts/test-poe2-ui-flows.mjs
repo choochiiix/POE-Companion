@@ -305,6 +305,17 @@ async function workspaceTools(page) {
     assert.ok(await toggle.evaluate(el => el === document.activeElement));
   }
   await button(page, 'Keep example').click();
+  await button(page, 'Quick capture note').click();
+  const capture = page.getByRole('dialog', { name: 'Quick capture', exact: true });
+  const tagField = capture.getByRole('textbox', { name: 'Tags', exact: true });
+  const tag = button(capture.getByRole('group', { name: 'Notebook tags' }), '#lightning');
+  await tagField.fill('#gear');
+  await tag.press('Enter');
+  assert.equal(await tagField.inputValue(), '#gear #lightning');
+  await tag.press('Space');
+  assert.equal(await tagField.inputValue(), '#gear');
+  await button(capture, 'Close').click();
+  await capture.waitFor({ state: 'hidden' });
   const guide = page.getByRole('navigation', { name: 'In this note' });
   await button(guide, 'Outline').press('Enter');
   await page.getByRole('dialog', { name: 'Note outline' }).getByRole('button', { name: /Gear to watch for/ }).press('Enter');
