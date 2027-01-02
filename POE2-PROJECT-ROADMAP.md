@@ -4,7 +4,7 @@ POE Companion is a Path of Exile 2-only product. The dated counts and verificati
 are snapshots of PoE2 calculation work; records of earlier application scope are retained only as
 historical evidence in the linked handoff and QA documents.
 
-**January 2, 2027 · PoB2 import ready for review.** [PR #49](https://github.com/choochiiix/POE-Companion/pull/49)
+**January 2, 2027 · PoB2 import merged.** [PR #49](https://github.com/choochiiix/POE-Companion/pull/49)
 adds local import review, readable equipment rolls, partial build recovery and reimport
 with a backup. See the [player guide](Path%20of%20Exile%20App/docs/POE2.md#import-a-pob2-build)
 and [milestone evidence](POE2-IMPORT-OVERHAUL.md#delivery-sequence-and-ownership).

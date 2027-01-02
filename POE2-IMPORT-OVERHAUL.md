@@ -1,9 +1,9 @@
 # PoB2 import overhaul
 
-**January 2, 2027 · Ready for review · Follow-up work open**
+**January 2, 2027 · PR #49 merged · Follow-up work open**
 
 The [project roadmap](POE2-PROJECT-ROADMAP.md) tracks the broader calculation and
-release gates. This document separates the implementation under review from the
+release gates. This document separates the merged implementation from the
 historical investigation at `e9668554`. Existing saves require no migration.
 
 ## Implementation evidence for [PR #49](https://github.com/choochiiix/POE-Companion/pull/49)
@@ -450,3 +450,22 @@ Each implementation PR should identify its milestone, fixtures, before/after cou
 representative failures, exact checks run, skipped checks, remaining gaps and rollback
 scope. Record dataset revisions with results. Protect comparison baselines and exclude
 private exports, saves, databases and QA captures from commits.
+
+## Follow-up milestones after PR #49
+
+Recheck I1–I8 against the merged baseline before claiming completion. Record results
+for each change separately. A preserved source record alone cannot establish that
+its mechanic works.
+
+| Milestone | Acceptance evidence |
+| --- | --- |
+| I9 · Resource and defence differences | Trace Life, Mana, Energy Shield and Evasion to base values, equipment, passives and multipliers. Test each correction with and without its source. |
+| I10 · Tree recovery | Account for missing nodes, choices, routing and budgets against pinned definitions. Verify switching sets and removing a bridge. |
+| I11 · Equipment fidelity | Prove special rolls, socket conditions, transformation, editing and undo survive a round trip without duplicate effects. |
+| I12 · Support eligibility | Check every link against its selected grant and context. Separate eligibility from numerical coverage. |
+| I13 · Offence | Verify weapon and skill components, conversion, extra damage, hit and critical chance, mitigation and timing independently. Require evidence before comparing sustained DPS. |
+| I14 · Comparison | Account for every original statistic with units, independent eligibility, differences or a reason comparison is unavailable. Surface contributions and stale inputs. |
+| I15 · Reliability | Repeat the I8 matrix across classes, versions and sets. Verify backups, rollback, malformed input, browser and desktop regressions. |
+
+Keep the private character export outside version control. Use synthetic cases for
+repeatable tests and retain only aggregate findings from local validation.
