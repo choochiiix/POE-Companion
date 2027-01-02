@@ -70,6 +70,18 @@ try {
     const filters = library.getByRole('button', { name: /^Skill filters/ });
     const finder = page.getByRole('dialog', { name: 'Skill filters' });
     await filters.press('Enter');
+    const tagPicker = finder.getByLabel('Require gem tag', { exact: true });
+    await tagPicker.press('Enter');
+    const menu = finder.locator('.spring-dropdown-menu:popover-open');
+    const filterTags = menu.getByRole('combobox');
+    await filterTags.fill('fiRe');
+    const fire = menu.getByRole('option', { name: 'Fire', exact: true });
+    await fire.locator('mark').filter({ hasText: 'Fire' }).waitFor();
+    assert.equal(await menu.locator('.spring-dropdown-count').innerText(), String(await menu.getByRole('option').count()));
+    await filterTags.fill('no-tag-qqq');
+    await menu.getByText('No matching options').waitFor();
+    assert.ok(await menu.locator('.spring-dropdown-count').isHidden());
+    await filterTags.press('Escape');
     await finder.getByRole('button', { name: 'Projectile attacks' }).click();
     await finder.getByRole('button', { name: /^Filter and inspect / }).first().waitFor();
     await page.keyboard.press('Escape');
