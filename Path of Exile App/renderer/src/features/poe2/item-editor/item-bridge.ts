@@ -39,7 +39,7 @@ export function recoverPobRareDraft(data: ItemData, item: Record<string, unknown
   return item.rarity === 'Rare' ? recoverRollDraft(data, item) : undefined;
 }
 
-export function recoverRollDraft(data: ItemData, item: Record<string, unknown>): ExactDraft | undefined {
+export function recoverRollDraft(data: ItemData, item: Record<string, unknown>, forInspection = false): ExactDraft | undefined {
   const rarity = item.rarity === 'Normal' ? 'normal' : item.rarity === 'Magic' ? 'magic' : item.rarity === 'Rare' ? 'rare' : undefined;
   const baseId = typeof item.baseId === 'string' ? item.baseId : '';
   const base = data.catalog.bases.find(row => row.id === baseId);
@@ -49,13 +49,20 @@ export function recoverRollDraft(data: ItemData, item: Record<string, unknown>):
       Array.isArray(reference.explicit) && typeof item.itemLevel === 'number' && typeof item.name === 'string' &&
       [...reference.properties, ...reference.implicit, ...reference.explicit].every(line => typeof line === 'string') &&
       reference.properties.some(line => /^(Prefix|Suffix):/.test(line))) {
+    if (!forInspection && reference.properties.some(line => /\{(?:fractured|crafted|desecrated)\}/.test(line))) return;
     const draft = namedDraft(data.catalog, reference.properties, reference.explicit, reference.implicit,
       baseId, item.itemLevel, quality, item.name);
     if (!draft) return;
     try {
       const { item: validated } = resolveDraft(data, draft);
       const effects = validated.sockets.flatMap(socket => socket?.effects ?? []);
-      const exported = reference.implicit.map(pobDisplay).filter(line => !line.startsWith('Bonded:'));
+      const exported = reference.implicit.filter(line => line.startsWith('{enchant}{rune}')).map(pobDisplay).filter(line => !line.startsWith('Bonded:'));
+      // PoB coalesces additive local defence enchants from repeated runes.
+      const defence = /^(\d+)% increased Armour, Evasion and Energy Shield$/;
+      if (effects.length > 1 && effects.every(line => defence.test(line))) {
+        const total = effects.reduce((n, line) => n + Number(defence.exec(line)![1]), 0);
+        effects.splice(0, effects.length, total + '% increased Armour, Evasion and Energy Shield');
+      }
       if (JSON.stringify(effects.sort()) !== JSON.stringify(exported.sort())) return;
       return draft;
     } catch { return; }

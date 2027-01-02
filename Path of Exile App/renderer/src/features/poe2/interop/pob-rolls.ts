@@ -22,7 +22,19 @@ export function pobDisplay(line: string) {
 export function namedDraft(catalog: Catalog, properties: string[], explicit: string[],
   implicit: string[], baseId: string, itemLevel: number, quality: number, name: string): ExactDraft | undefined {
   const base = catalog.bases.find(b => b.id === baseId);
-  if (!base || base.implicit.length || implicit.some(line => !line.startsWith('{enchant}{rune}'))) return;
+  if (!base) return;
+  const inherent = implicit.filter(line => !line.startsWith('{enchant}{rune}'));
+  if (inherent.length !== base.implicit.length) return;
+  const implicitRolls: ExactDraft['implicitRolls'] = [];
+  for (const [i, def] of base.implicit.entries()) {
+    const [stat] = def.stats;
+    if (def.stats.length !== 1 || stat.min === null || stat.max === null) return;
+    const f = inherent[i].match(/\{range:([^}]+)\}/)?.[1] ?? (stat.min === stat.max ? '0' : '');
+    if (!fraction.test(f)) return;
+    const values = { [stat.id]: Math.round(rolled(stat.min, stat.max, Number(f))) };
+    if (formatRolledModifierText({ ...def, name: null }, values) !== pobDisplay(inherent[i])) return;
+    implicitRolls.push({ id: def.id, values });
+  }
   const modifiers: ExactDraft['modifiers'] = [];
   const expected: string[] = [];
   const sockets: ExactDraft['sockets'] = [];
@@ -36,7 +48,7 @@ export function namedDraft(catalog: Catalog, properties: string[], explicit: str
       sockets.push({ id: matches[0].id });
       continue;
     }
-    const match = /^(Prefix|Suffix): (?:\{range:([^}]+)\})?([\w]+)$/.exec(line);
+    const match = /^(Prefix|Suffix): (?:\{(?:fractured|crafted|desecrated)\})*(?:\{range:([^}]+)\})?([\w]+)$/.exec(line);
     if (!match) return;
     const def = catalog.mods.find(m => m.id === match[3]);
     if (!def || def.affixType !== match[1].toLowerCase() || !def.stats.length) return;
@@ -49,7 +61,7 @@ export function namedDraft(catalog: Catalog, properties: string[], explicit: str
       if (!fraction.test(f)) return;
       values[stat.id] = Math.round(rolled(stat.min, stat.max, Number(f)));
     }
-    if (index !== ranges.length) return;
+    if (index !== ranges.length && !(index === 0 && ranges.length === 1 && fraction.test(ranges[0]))) return;
     modifiers.push({ id: def.id, values });
     expected.push(...formatRolledModifierText(def, values).split('\n').map(text => def.affixType + ':' + text));
   }
@@ -62,5 +74,5 @@ export function namedDraft(catalog: Catalog, properties: string[], explicit: str
   });
   if (JSON.stringify(expected.sort()) !== JSON.stringify(actual.sort())) return;
   return { baseId, itemLevel, quality, displayName: name, qualityType: quality ? "Armourer's Scrap" : '', rarity: 'rare',
-    modifiers, implicitRolls: [], sockets };
+    modifiers, implicitRolls, sockets };
 }

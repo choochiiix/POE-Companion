@@ -63,8 +63,17 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
   let catalog = catalogs.get(data);
   if (!catalog) { catalog = parseCatalog(data); catalogs.set(data, catalog); }
   const editorData = { catalog, augments: [] };
-  const draft = recoverRollDraft(editorData, instance);
+  const draft = recoverRollDraft(editorData, instance, true);
   const native = draft ? structuredSnapshot(editorData, draft).item : undefined;
+  if (native && Array.isArray(native.explicit)) {
+    for (const line of native.explicit) {
+      const source = properties.find(value => /^(Prefix|Suffix): /.test(value) && value.endsWith('}' + line.id));
+      if (!source) continue;
+      for (const flag of ['fractured', 'crafted', 'desecrated']) {
+        if (source.includes('{' + flag + '}')) line[flag] = true;
+      }
+    }
+  }
   return { ...result, instance: native ? { ...instance, ...native, unresolvedLines: [], pobReference: instance.pobReference } as typeof instance : instance,
     unknown: native ? [] : [...result.unknown,
       ...(socketKinds.length ? ['PoB socket layout and occupants are preserved as source references; they are not applied to local item effects.'] : []),

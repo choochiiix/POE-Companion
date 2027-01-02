@@ -18,3 +18,20 @@ export function commonEncounter(value: ImportedEncounter): {penalty: number; ene
   if (!validEncounterValue('resistancePenalty', penalty) || channels.some(n => !validEncounterValue('enemyFireResist', n)) || !channels.every(n => n === channels[0])) return null;
   return { penalty, enemy: channels[0]! };
 }
+
+/** Only exact boolean conditions with an existing Lab control can be applied. */
+export function encounterConditions(value?: ImportedEncounter) {
+  const result: { enemyBleeding?: boolean; enemyIgnited?: boolean; targetChilled?: boolean } = {};
+  const inputs = value?.referenceInputs;
+  if (!Array.isArray(inputs)) return result;
+  for (const [name, key] of [
+    ['conditionEnemyBleeding', 'enemyBleeding'],
+    ['conditionEnemyIgnited', 'enemyIgnited'],
+    ['conditionEnemyChilled', 'targetChilled'],
+  ] as const) {
+    const matches = inputs.filter(input => input.name === name);
+    const raw = matches.length === 1 ? matches[0].attributes.boolean : undefined;
+    if (raw === 'true' || raw === 'false') result[key] = raw === 'true';
+  }
+  return result;
+}

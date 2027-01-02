@@ -1,3 +1,4 @@
+import { placementReview } from './placements';
 import { useMemo, useState } from 'react';
 import { ArrowRight, CharacterIcon, Check, ItemLibraryIcon, SkillTreeIcon, SkillsIcon } from '@/components/ui/icons';
 import { characterPortrait, isRecord } from '../character-model';
@@ -63,6 +64,11 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
   const [tab,setTab] = useState<'gear'|'skills'|'tree'|'source'>('gear');
   const [showSame,setShowSame] = useState(false);
   const local = data as Partial<GuideData>|undefined;
+  const stats = isRecord(candidate.pobSource) && Array.isArray(candidate.pobSource.referenceStats)
+    ? candidate.pobSource.referenceStats.filter(isRecord) : [];
+  const selected = Array.isArray(candidate.poe2Skills) ? candidate.poe2Skills.filter(isRecord)
+    .find(group => group.selected && group.weaponSet === (candidate.weaponSet ?? 1)) : undefined;
+  const placements = placementReview(candidate, local?.tree);
   const gems = useMemo(()=>new Map((local?.skills?.gems ?? []).map(gem=>[gem.id,gem])),[local?.skills]);
   const tree = local?.tree as {nodes?:Record<string,{name?:string}>}|undefined;
   const nodes = useMemo(()=>new Map(Object.entries(tree?.nodes??{}).map(([id,node])=>[id,node.name??id])),[tree]);
@@ -80,6 +86,7 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
       <div><span className="import-review-label">{source} import preview</span><h3>{name || ascendancy || className || 'Imported build'}</h3><p>{className ?? 'Class unspecified'}{ascendancy?' · '+ascendancy:''} · {typeof candidate.level==='number'?'Level '+candidate.level:'Level unspecified'}</p><small>Active build · {stringValue(current.className) ?? 'Class unspecified'}{stringValue(current.ascendancy)?' · '+current.ascendancy:''} · {typeof current.level==='number'?'Level '+current.level:'Level unspecified'}</small></div>
       <div className="import-review-validation" data-review={hasUnresolved}><Check size={14}/><div><strong>File validated</strong><small>{hasUnresolved?'Review mapping omissions':'Structure accepted'}</small></div></div>
     </header>
+    {selected && <p>Weapon set {String(selected.weaponSet)} ? {String(selected.name)} ? Level {String(selected.level)} ? {String(selected.quality)}% quality</p>}
     <div className="import-review-summary">
       {([{id:'gear',title:'Equipment',before:gear.before,after:gear.after,detail:countText(review.gear),Icon:ItemLibraryIcon},{id:'skills',title:'Skill groups',before:skills.before,after:skills.after,detail:countText(review.skills),Icon:SkillsIcon},{id:'tree',title:'Allocated nodes',before:review.tree.before,after:review.tree.after,detail:'+'+review.tree.added.length+' added · −'+review.tree.removed.length+' removed',Icon:SkillTreeIcon}] as const).map(card=><button type="button" key={card.id} aria-pressed={tab===card.id} onClick={()=>setTab(card.id)}><span><card.Icon size={15}/>{card.title}</span><strong>{card.before}<ArrowRight size={18}/><b>{card.after}</b></strong><small>{card.detail}</small></button>)}
     </div>
@@ -91,6 +98,14 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
     </nav>
     <div className="import-review-content">
       {(tab==='gear'||tab==='skills')&&<><label className="import-review-check"><input type="checkbox" checked={showSame} onChange={event=>setShowSame(event.target.checked)}/>Include identical records</label><RecordRows rows={tab==='gear'?review.gear:review.skills} skill={tab==='skills'} gems={gems} showSame={showSame}/></>}
+      {tab==='gear' && placements.length > 0 && <section className="import-review-records">
+        <h4>Additional assignments ? {placements.length}</h4>
+        {placements.map((entry, index) => <details key={index} className="import-review-record">
+          <summary>{entry.slot} ? {entry.name}</summary>
+          <p>{entry.reason}</p>
+          {entry.effects.map((effect,i) => <p key={i}>{effect}</p>)}
+        </details>)}
+      </section>}
       {tab==='tree'&&<div className="import-review-tree">
         <p>{review.tree.shared.length} shared node IDs · {review.tree.provenance?'Point budget '+String(review.tree.provenance):'Point budget provenance unspecified'}</p>
         {review.tree.added.length>0&&<section><strong>Added allocations · {review.tree.added.length}</strong><TreeIds key="added" ids={review.tree.added} names={nodes}/></section>}
@@ -98,6 +113,10 @@ export function ImportReview({candidate,current,name,report,omissions=[],data,so
         {!!review.tree.changedFields.length&&<section><strong>Other tree records differ</strong><div className="import-review-tree-ids">{review.tree.changedFields.map(field=><span key={field}>{field}</span>)}</div></section>}
       </div>}
       {tab==='source'&&<div className="import-review-source">
+        {stats.length > 0 && <details><summary>Original PoB2 comparison values ? {stats.length}</summary>
+          <p>These values describe the original scenario. Local edits and encounter changes do not update them.</p>
+          <dl>{stats.map((row,i) => <div key={i}><dt>{String(row.name)}</dt><dd>{String(row.value)}</dd></div>)}</dl>
+        </details>}
         {!!review.counts.length&&<section className="import-review-coverage"><h4>Mapping coverage</h4>{review.counts.map(row=><div key={row.domain}><span>{row.domain}</span><div className="import-review-track"><i style={{width:(row.total?row.mapped/row.total*100:0)+'%'}}/></div><strong>{row.mapped}/{row.total}</strong></div>)}<p>Representation does not establish legality or calculation coverage.</p></section>}
         {!!review.concerns.length&&<section><h4>Unsupported or invalid source records · {review.concerns.length}</h4><IssueRows rows={review.concerns}/></section>}
         {!!extras.length&&<section><h4>Additional import notes</h4><ul>{extras.map((text,index)=><li key={index}>{text}</li>)}</ul></section>}

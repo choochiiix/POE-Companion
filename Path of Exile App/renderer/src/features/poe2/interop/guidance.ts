@@ -1,3 +1,4 @@
+import type { Placement } from './placements.ts'
 import {parsePob2Item} from './pob2-items.ts'
 import {availableEquipmentSlots,equipmentPatch,itemEligibleForSlot,type Poe2EquipmentSlot} from '../character-model.ts'
 import type {ItemCatalogData} from '../items-types.ts'
@@ -178,6 +179,11 @@ export function importPob(xml:string,data:Poe2CalculationData){
   }
  }
  let note=diagnostics('source','Build',false)
+ const referenceStats=Array.from(identity.querySelectorAll(':scope > PlayerStat')).flatMap(stat=>{
+  const name=stat.getAttribute('stat'),raw=stat.getAttribute('value')
+  if(!name||name.length>128||!raw?.trim()||!Number.isFinite(Number(raw)))return []
+  return [{name,value:Number(raw)}]
+ })
  const targetVersion=identity.getAttribute('targetVersion')
  if(targetVersion&&targetVersion!=='0_1')note('Source target version '+targetVersion+' differs from the pinned PoB2 interchange target.')
  const sourceItemsParent=root.querySelector(':scope > Items')
@@ -343,7 +349,28 @@ export function importPob(xml:string,data:Poe2CalculationData){
    if(!id||inventory.has(id))throw Error('Invalid or duplicate item ID.')
    inventory.set(id,item)
  }
+ const placements:Placement[]=[]
  const used=new Set<string>()
+ function placeItem(kind:'jewel'|'flask'|'charm',slot:string,itemId:string){
+  const raw=inventory.get(itemId)?.firstChild?.textContent?.trim()
+  if(!raw||raw.length>16000||used.has(itemId)||placements.some(row=>row.slot===slot)){
+   diagnostics('equipment','placement/'+slot,false)('Missing or duplicate '+kind+' assignment.')
+   return
+  }
+  const name=raw.split(/\r?\n/)[1]?.trim().slice(0,128)
+  if(!name)return
+  placements.push({kind,slot,itemId,name,raw})
+  used.add(itemId)
+  diagnostics('equipment','placement/'+slot,false,itemId)(name+' in '+slot+' retained for activation review.')
+ }
+ for(const socket of activeSpec?.querySelectorAll(':scope > Sockets > Socket')??[]){
+  const id=socket.getAttribute('itemId'),node=socket.getAttribute('nodeId')
+  if(id&&id!=='0'&&node)placeItem('jewel',node,id)
+ }
+ for(const rune of (chosenItems??items)?.querySelectorAll(':scope > RuneSlot')??[]){
+  const slot=rune.getAttribute('slotName'),name=rune.getAttribute('runeName')
+  if(slot&&name&&name!=='None'&&slot.length<=100&&name.length<=128)placements.push({kind:'rune',slot,name})
+ }
  const unequippedItems:Array<{sourceId:string;item:Record<string,unknown>}>=[]
  let occupiedThirdRing=false
  const usedSlots=new Set<string>()
@@ -354,6 +381,10 @@ export function importPob(xml:string,data:Poe2CalculationData){
    usedSlots.add(name)
    if(id==='0')continue
    itemSlots++
+   if(/^(Charm [1-6]|Flask [12])$/.test(name)){
+    placeItem(name.startsWith('Charm')?'charm':'flask',name,id)
+    continue
+   }
    if(name==='Ring 3')occupiedThirdRing=true
    const path='ItemSet/'+(chosenItems?.getAttribute('id')??'1')+'/Slot/'+encodeURIComponent(name)
    const active=!name.startsWith('Weapon')||name.endsWith('Swap')===(sourceWeaponSet===2)
@@ -420,7 +451,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  }
  const coverage=Object.entries(counts).filter(([,count])=>count.mapped>0).map(([domain,count])=>({domain,path:`/${domain}/coverage`,status:'mapped' as const,message:`${count.mapped} of ${count.total} records mapped.`}))
  const report=mappingReport([...coverage,...issues],counts)
- return {name:'PoB2 · '+className,build:{...gear,pobSource:{...(pendingNodes.length?{pendingNodes,pendingVariants}:{}),xml:xml.match(/[\s\S]{1,400000}/g),omissions,report},className,ascendancy,level,poe2Skills:rows,...(Object.keys(importedEncounter).length?{importedEncounter}:{}),...(tree?{tree}:{})},omissions,report,unequippedItems,configurations,activeConfigId:config?.getAttribute('activeConfigSet')??'1'}
+ return {name:'PoB2 · '+className,build:{...gear,pobSource:{...(referenceStats.length?{referenceStats}:{}),...(placements.length?{placements}:{}),...(pendingNodes.length?{pendingNodes,pendingVariants}:{}),xml:xml.match(/[\s\S]{1,400000}/g),omissions,report},className,ascendancy,level,poe2Skills:rows,...(Object.keys(importedEncounter).length?{importedEncounter}:{}),...(tree?{tree}:{})},omissions,report,unequippedItems,configurations,activeConfigId:config?.getAttribute('activeConfigSet')??'1'}
 }
 export function importPlan(raw:string,data:Poe2CalculationData,chosen:string){
  const plan=readPlan(raw)

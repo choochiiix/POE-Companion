@@ -1,3 +1,4 @@
+import { martialPassive, placementReview } from './interop/placements.ts';
 import { abyssalSkills } from './tree-positions.generated.ts';
 import { rollingSlamSequence } from './phase33-rolling-slam-profile.ts';
 import { reviewedDelayedArrowSequence, reviewedStrikeSequence } from './phase33-strike-sequence.ts';
@@ -1038,7 +1039,8 @@ function requirementsForBuild(
       ...(weaponSet !== undefined ? { weaponSet } : {}),
       ...(Array.isArray(base?.tags) ? { weapon: base.tags.includes('weapon') } : {}),
       ...(numberFrom(requirements, ['level']) !== undefined ? { requiredLevel: numberFrom(requirements, ['level']) } : {}),
-      ...(attributes ? { requiredAttributes: attributes } : {}),
+      ...(slot === 'gloves' && martialPassive(build, data?.tree, '39595')
+        ? { requiredAttributes: {} } : attributes ? { requiredAttributes: attributes } : {}),
       ...(allowed ? { allowedSlots: allowed } : {}),
       requirementsKnown: requirements !== undefined && requirementValuesAgree && allowed !== undefined && allowed.length > 0,
     };
@@ -3480,6 +3482,18 @@ export function adaptPoe2Build(
   }
   for (const [slot, item] of activeWeapons) {
     addItemSource(sources, `weapon-set-${activeWeaponSet}:${slot}`, item, data, activeWeaponSet, bowContext);
+  }
+  for (const rune of placementReview(build, data?.tree)) {
+    if (!rune.effects.length) continue;
+    const id = 'passive:39552:' + rune.slot;
+    const modifiers: Poe2Modifier[] = [];
+    const unsupported: string[] = [];
+    for (const effect of rune.effects) {
+      const parsed = parsePoe2StatLine(effect, id);
+      if (parsed.length && parsed.every(m => /Resistance$/.test(m.stat))) modifiers.push(...parsed);
+      else unsupported.push(rune.name + ' ? ' + effect);
+    }
+    addSource(sources, id, 'passive', modifiers, unsupported);
   }
   adaptTree(build, data, sources, warnings, activeWeaponSet, bowContext);
   const timing: SelectedComponents = { selections: [] };

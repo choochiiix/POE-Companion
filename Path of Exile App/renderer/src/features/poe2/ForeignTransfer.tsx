@@ -13,7 +13,7 @@ import { EQUIPMENT_SLOTS, getEquippedItem, type Poe2CharacterData } from './char
 import { CaptureItem, ItemLoading, useItemDataDemand, useItems } from './ItemWorkspace';
 import { decodeCode, encodeCode, importPob, importPlan, exportPlan } from './interop/guidance';
 import { mapPob2Build } from './pob2-mapping';
-import { commonEncounter, type ImportedEncounter } from './interop/encounter';
+import { commonEncounter, encounterConditions, type ImportedEncounter } from './interop/encounter';
 import type { MappingReport } from './interop/report';
 import { ImportReview } from './interop/ImportReview';
 import { useItemVault } from './item-vault/provider';
@@ -54,6 +54,8 @@ export function ForeignTransfer({ initiallyOpen = false, purpose }: { initiallyO
 
 function Transfer({ purpose }: { purpose?: ImportPurpose }) {
   const lab = useLab();
+  const conditions = encounterConditions(lab.build.importedEncounter as ImportedEncounter | undefined);
+  const [previous, restore] = useState<{ id: string; encounter: typeof lab.encounter }>();
   const { target } = useTarget();
   const { data, error, retry } = useCalculationData();
   const buildName = lab.entries.find(entry => entry.id === lab.id)!.name;
@@ -333,11 +335,27 @@ function Transfer({ purpose }: { purpose?: ImportPurpose }) {
         </details>}
       {Boolean(lab.build.importedEncounter) && <details className="poe2-foreign-original">
         <summary>Imported encounter · inactive</summary>
-        <pre>{JSON.stringify(lab.build.importedEncounter, null, 2)}</pre>
+        {Object.keys(conditions).length > 0 && <>
+          <p>Preview changes to the current Lab encounter</p>
+          {Object.entries(conditions).map(([key,value]) => <p key={key}>
+            {({enemyBleeding:'Enemy bleeding',enemyIgnited:'Enemy ignited',targetChilled:'Enemy chilled'} as Record<string,string>)[key]}
+            {' ? '}{value ? 'On' : 'Off'}
+          </p>)}
+          <Button variant="outline" onClick={() => {
+            restore({ id: lab.id, encounter: lab.encounter });
+            lab.setEncounter({ ...lab.encounter, supportCombat: { ...lab.encounter.supportCombat, ...conditions } });
+            say('Applied the listed enemy conditions. Other source inputs remain inactive.');
+          }}>Apply listed conditions</Button>
+          {previous?.id === lab.id && <Button variant="outline" onClick={() => {
+            lab.setEncounter(previous.encounter);
+            restore(undefined);
+          }}>Restore previous encounter</Button>}
+        </>}
+        <details><summary>All source inputs</summary><pre>{JSON.stringify(lab.build.importedEncounter, null, 2)}</pre></details>
         {commonEncounter(lab.build.importedEncounter as ImportedEncounter) ?
           <Button onClick={() => {
             const value = commonEncounter(lab.build.importedEncounter as ImportedEncounter);
-            if (value) { lab.setEncounter(value); say('Imported encounter applied to this Lab session.'); }
+            if (value) { lab.setEncounter({ ...lab.encounter, ...value }); say('Imported encounter applied to this Lab session.'); }
           }}>Apply to Lab session</Button> :
           <p>The imported values are incomplete or use different enemy resistance channels; the current Lab controls cannot apply them as one value.</p>}
       </details>}
