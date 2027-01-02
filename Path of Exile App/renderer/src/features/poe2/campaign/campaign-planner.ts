@@ -25,11 +25,11 @@ export const campaignRewards: readonly CampaignReward[] = [
   fixed('act1.beira.cold-resistance', 'Beira'), fixed('act1.king-in-mists.spirit', 'King in the Mists'),
   fixed('act1.candlemass.life', 'Candlemass'), fixed('act2.sisters.lightning-resistance', 'Sisters of Garukhan'),
   fixed('act3.blackjaw.fire-resistance', 'Blackjaw'), fixed('act3.ignagduk.spirit', 'Ignagduk'),
-  fixed('act4.hinekora.mana', 'Eye of Hinekora'),
+  fixed('act4.hinekora.mana', 'Eye of Hinekora · Silent Hall'),
   { kind: 'choice', title: 'Tawhoa', act: 'act4', attribute: 'act4.tawhoa.dexterity', resistance: 'act4.tawhoa.lightning-resistance' },
   { kind: 'choice', title: 'Tasalio', act: 'act4', attribute: 'act4.tasalio.intelligence', resistance: 'act4.tasalio.cold-resistance' },
   { kind: 'choice', title: 'Ngamahu', act: 'act4', attribute: 'act4.ngamahu.strength', resistance: 'act4.ngamahu.fire-resistance' },
-  fixed('act5.mysterious-vial.life', 'Mysterious Vial'), fixed('act5.heart-of-the-blight.spirit', 'Heart of the Blight'),
+  fixed('act5.mysterious-vial.life', 'Molten Shrine · Mysterious Vial'), fixed('act5.heart-of-the-blight.spirit', 'Heart of the Blight'),
   fixed('endgame.vorana.elemental-resistance', 'Vorana'), fixed('endgame.uhtred.spirit', 'Uhtred'),
   fixed('endgame.medved.life-mana', 'Medved'),
 ];

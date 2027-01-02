@@ -107,6 +107,12 @@ test('Heart of the Well requires one active socket and four independently matche
   assert.equal(review('a')[0].effects[1], '3% increased Attack Speed');
   assert.ok(review('ab').every(row => !row.effects.length));
   assert.equal(review('b')[1].effects.length, 4);
+  const gain = (ids: string) => evaluateBuild({ className: 'Monk', level: 89,
+    tree: {allocatedNodeIds:[...ids]}, pobSource: {placements} }, { ...data, tree:{...data.tree, nodes} })
+    .input.sources.flatMap(s => s.modifiers).filter(m => m.stat === 'damageGainAs');
+  assert.deepEqual(gain('a').map(m => [m.gainAs, m.value]), [[{from:'all',to:'cold'},9]]);
+  assert.deepEqual(gain('ab'), []);
+  assert.deepEqual(gain(''), []);
   placements[0].raw = raw.replace('(2-3)', '(2-30)');
   assert.equal(review('a')[0].effects.length, 0);
 });

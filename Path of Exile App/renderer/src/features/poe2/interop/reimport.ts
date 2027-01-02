@@ -38,5 +38,5 @@ export function reimportPlan(original: Build, local: Build, incoming: Build) {
 
 export function changedComparisonFields(original: Build, current: Build) {
   return ['className', 'ascendancy', 'level', 'equipment', 'weaponSets', 'weaponSet', 'tree',
-    'poe2Skills', 'importedEncounter'].filter(key => !sameRecord(original[key], current[key]));
+    'poe2Skills', 'importedEncounter', 'calculation'].filter(key => !sameRecord(original[key], current[key]));
 }

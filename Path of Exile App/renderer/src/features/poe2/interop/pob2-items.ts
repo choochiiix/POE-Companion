@@ -1,4 +1,4 @@
-import { specialRolls } from './special-rolls.ts';
+import { customSuffix, specialRolls } from './special-rolls.ts';
 import { pobDisplay } from './pob-rolls.ts';
 import { parseItem } from './paste.ts';
 import type { ItemCatalogData } from '../items-types.ts';
@@ -122,7 +122,13 @@ export function parsePob2Item(raw: string, data: ItemCatalogData) {
       instance.modifiers.push(line);
     }
   }
-  const remaining = native ? explicit.filter(line => line.includes('{custom}')).map(pobDisplay)
+  const inferred = native && !catalyst && !typedQuality && !catalystQualityMatch
+    ? customSuffix(properties, explicit, result.record.itemClass, result.instance.itemLevel ?? 0) : undefined;
+  if (inferred && Array.isArray(native?.explicit) && Array.isArray(native.modifiers)) {
+    native.explicit.push(inferred);
+    if (native.modifiers !== native.explicit) native.modifiers.push(inferred);
+  }
+  const remaining = native ? explicit.filter(line => line.includes('{custom}') && !inferred).map(pobDisplay)
     : result.unknown.filter(line => line !== 'Corrupted' && !(beltCapacity !== undefined && /^Has \d Charm Slots \(implicit\)$/.test(pobDisplay(line)))).map(pobDisplay).filter(line => !grants.some(grant => grant.text === line));
   if (!native && properties.some(line => /^(Prefix|Suffix):/.test(line)) && !remaining.length)
     remaining.push('Named affix data could not be verified.');

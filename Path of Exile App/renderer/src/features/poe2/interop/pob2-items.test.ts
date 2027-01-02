@@ -156,6 +156,9 @@ test('special identity requires the exact transformed base and both hybrid effec
   assert.deepEqual(parse(raw)?.[0].effects.map(effect => effect.value), [11, 1]);
   assert.equal(parse(raw.replace('Fists of Stone', 'Grinning Mask')), undefined);
   assert.equal(parse(raw.replace('+1 to Level', '+2 to Level')), undefined);
+  assert.equal(parse(raw.replace('range:0.5}HandWraps', 'range:0.5,1}HandWraps')), undefined);
+  assert.equal(parse(raw.replace('range:0.5}HandWraps', 'range:2}HandWraps')), undefined);
+  assert.equal(parse(raw.replace('{suffix}+1', '{suffix}{custom}{desecrated}+1')), undefined);
 });
 
 test('a corrupted unique belt preserves decimal recovery and capacity without granting flask uptime', () => {

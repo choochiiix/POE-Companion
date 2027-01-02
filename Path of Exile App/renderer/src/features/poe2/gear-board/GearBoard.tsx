@@ -18,6 +18,8 @@ import { isRecord, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../charac
 import { itemProperties, itemRequirements } from '../item-card-model';
 import type { Build } from '../platform';
 import { focusSection, openTool } from '../tools';
+import { ImportedRollEditor } from './ImportedRollEditor';
+import type { ItemCatalogData } from '../items-types';
 import { GearSwap } from './GearSwap';
 import { requirementMessages, requirementSummary } from './requirements';
 import { resistanceMeters, type gearBoardRows } from './model';
@@ -36,6 +38,7 @@ type Props = {
   board: Board;
   onPick: (slot: Poe2EquipmentSlot) => void;
   onRemove: (slot: Poe2EquipmentSlot) => void;
+  onRoll: (slot: Poe2EquipmentSlot, item: Poe2ItemRecord) => void;
 };
 const elements = ['fire', 'cold', 'lightning', 'chaos'] as const;
 const displayed = ['life', 'fire', 'cold', 'lightning'] as const;
@@ -413,7 +416,7 @@ function Totals({ sheet, trace, selected }: {
   </aside>;
 }
 
-export function GearBoard({ active, build, board, sheet, onPick, onRemove }: Props) {
+export function GearBoard({ active, build, board, sheet, onPick, onRemove, onRoll }: Props) {
   const [slot, select] = useState<Poe2EquipmentSlot>();
   const [stat, setStat] = useState<GearStat>();
   const [dialog, show] = useState<'compare' | 'card'>();
@@ -593,6 +596,9 @@ export function GearBoard({ active, build, board, sheet, onPick, onRemove }: Pro
           <><DialogTitle>{name}</DialogTitle>
             <DialogDescription>{row.label} · Set {board.set} · Equipped item and actions</DialogDescription>
             <EquipmentCard item={item} source="Equipped"/>
+            {canChoose && !!item.pobReference && !!sheet.data?.items &&
+              <ImportedRollEditor item={item} catalog={sheet.data.items as ItemCatalogData}
+                apply={next => onRoll(row.key, next)}/>}
             {canChoose && <CaptureItem source="equipped" item={item}/>}
             <Button variant="ghost" onClick={() => { show(undefined); onRemove(row.key); focusSlot(row.key); }}>
               Remove {row.label}

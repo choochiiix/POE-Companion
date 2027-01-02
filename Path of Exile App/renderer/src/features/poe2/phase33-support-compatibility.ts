@@ -40,7 +40,8 @@ const ordinaryAddedTypes = new Set([
 /** Source-reviewed additions whose group-wide exclusions are checked below.
  * SupportedBy markers may already have been removed by the group resolver. */
 export function isReviewedSupportTypeAddition(grantId: unknown, additions: readonly unknown[]): boolean {
-  if (['SupportComboFinisherPlayer','SupportComboFinisherPlayerTwo','SupportCulminationPlayer','SupportCulminationPlayerTwo'].includes(String(grantId)))
+  if (grantId === 'SupportMaimPlayer') return additions.length === 1 && additions[0] === 'AppliesMaim';
+  if (['SupportComboFinisherPlayer','SupportComboFinisherPlayerTwo','SupportCulminationPlayer','SupportCulminationPlayerTwo','SupportGarukhansResolvePlayer'].includes(String(grantId)))
     return additions.includes('ComboStacking') && additions.includes('HasUsageCondition') &&
       additions.every(type => ['ComboStacking','HasUsageCondition','SupportedByComboFinisher','SupportedByComboMastery'].includes(String(type)));
   if (grantId === 'SupportRageforgedPlayer' || grantId === 'SupportRageforgedPlayerTwo')
@@ -99,9 +100,8 @@ export function singleSupportApplicability(
 }
 
 /**
- * Resolve ordinary additions only when every support is eligible at every
- * possible stage of type accumulation. This makes eligibility independent of
- * support order and prevents a support from enabling its own requirement.
+ * Check exclusions at every stage. Resolve positive dependencies in rounds so
+ * a support cannot satisfy its own requirement or create a circular dependency.
  * The resulting types belong to the group, never to the original grant.
  */
 export function groupSupportApplicability(
@@ -145,13 +145,28 @@ export function groupSupportApplicability(
       if (exclusions.unresolved.includes(supports[index]!.id)) return { state: 'unverified' };
       if (exclusions.excluded.includes(supports[index]!.id))
         return { state: supports.length === 1 ? 'ineligible' : 'unverified' };
-      const types = [...new Set([...grant.types, ...present.flatMap(other => other.addedTypes)])];
-      const scoped = { ...active, skillDefinitions: active.skillDefinitions.map(definition =>
-        definition === grant ? { ...definition, types } : definition) };
-      const result = supportCompatibility(scoped, normalized[index]!, allKnown, definitionId);
-      if (result.state !== 'eligible')
-        return { state: supports.length === 1 && result.state === 'ineligible' ? 'ineligible' : 'unverified' };
     }
   }
-  return { state: 'eligible', effectiveTypes: [...new Set([...grant.types, ...additions.flat()])] };
+  const pending = new Set(normalized.keys());
+  const types = new Set(grant.types);
+  while (pending.size) {
+    const scoped = { ...active, skillDefinitions: active.skillDefinitions.map(definition =>
+      definition === grant ? { ...definition, types: [...types] } : definition) };
+    const ready: number[] = [];
+    for (const index of pending) {
+      const rules = normalized[index]!.skillDefinitions.find(d => d.supportRules)?.supportRules;
+      if (supports.length > 1 && rules?.allowedTypes?.some(type => type.startsWith('SupportedBy') ||
+          (type === 'NOT' && additions.some(a => a.length))))
+        return {state:'unverified'};
+      const result = supportCompatibility(scoped, normalized[index]!, allKnown, definitionId);
+      if (result.state === 'eligible') ready.push(index);
+      else if (supports.length === 1) return {state: result.state === 'ineligible' ? 'ineligible' : 'unverified'};
+    }
+    if (!ready.length) return {state:'unverified'};
+    for (const index of ready) {
+      pending.delete(index);
+      for (const type of additions[index]!) types.add(type);
+    }
+  }
+  return { state: 'eligible', effectiveTypes: [...types] };
 }

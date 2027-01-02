@@ -816,6 +816,13 @@ button.gear-res-row { align-items: center; min-height: 31px; }
 :root[data-interface='ink'] .gear-swap-evidence { border-radius: 0; }
 
 /* Georgia's proportional figures cannot align compared values on Windows. */
+.gear-imported-rolls { margin-block: 10px; color: var(--text); }
+.gear-imported-rolls summary { cursor: pointer; color: var(--accent); }
+.gear-imported-rolls > div { display: grid; gap: 6px; padding-block: 9px; border-top: 1px solid var(--line); }
+.gear-imported-rolls label { display: grid; gap: 4px; }
+.gear-imported-rolls input { width: 100%; accent-color: var(--accent); }
+.gear-imported-rolls output { color: var(--text-secondary); overflow-wrap: anywhere; }
+.gear-imported-rolls button { justify-self: start; }
 .gear-board .gear-totals dd, .gear-board .gear-res-row strong, .gear-board .gear-stat strong {
   font-family: 'IBM Plex Sans Variable', 'Segoe UI', sans-serif;
   font-variant-numeric: tabular-nums;

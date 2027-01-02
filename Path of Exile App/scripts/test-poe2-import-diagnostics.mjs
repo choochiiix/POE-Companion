@@ -79,7 +79,16 @@ try {
     const conflict = importPob(fixture.replace(gem.grantIds[0], 'FutureGrant'), data);
     const { readSkillGroups } = await import('/src/features/poe2/skills-model.ts');
     const reread = readSkillGroups(recovered.build.poe2Skills, data.skills.gems);
-    const otherPart = importPob(fixture.replace('corruptLevel="1"', 'statSetIndex="2"'),data);
+    const impact = importPob(fixture.replace('corruptLevel="1"', 'statSetIndex="2"'),data);
+    assertComponent(impact, 2);
+    const shockwave = importPob(fixture.replace('corruptLevel="1"', 'statSetIndex="3" statSetIndexCalcs="3"'),data);
+    assertComponent(shockwave, 3);
+    function assertComponent(candidate, part) {
+      if (candidate.build.poe2Skills[0]?.skillPart !== part) throw Error('Lost a supported Bell component');
+    }
+    const conflictPart = importPob(fixture.replace('corruptLevel="1"', 'statSetIndex="2" statSetIndexCalcs="3"'),data);
+    if (conflictPart.build.poe2Skills.length) throw Error('Ambiguous Bell component activated');
+    const otherPart = importPob(fixture.replace('corruptLevel="1"', 'statSetIndex="4"'),data);
     const imported = importPob(xml, data);
     const build = imported.build;
     const group = build.poe2Skills[0];

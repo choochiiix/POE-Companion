@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { isRecord } from '../character-model';
-import { evaluateBuild, evaluateBuildMetricEligibility } from '../evaluation';
+import { comparisonRows } from './comparison';
+import { evaluateBuild } from '../evaluation';
 import { importPob } from './guidance';
 import { changedComparisonFields } from './reimport';
 import type { Build } from '../platform';
@@ -28,27 +29,36 @@ export function OriginalComparison({ build, data, encounter }: Props) {
   if (!Array.isArray(source?.referenceStats) || !source.referenceStats.length) return null;
   const changes = baseline ? changedComparisonFields(baseline, build) : [];
   const stats = source.referenceStats.filter(isRecord);
+  const rows = opened ? comparisonRows(stats, current, !!changes.length) : [];
+  const unmatched = rows.filter(row => !row.mapped);
   return <details className="poe2-foreign-original" onToggle={e => setOpened(e.currentTarget.open)}>
     <summary>Original PoB2 comparison values · {stats.length}</summary>
     {opened && <>
       <p>{!baseline ? 'Original build unavailable.' : changes.length
         ? 'Stale after local changes to ' + changes.join(', ') + '.'
         : 'Original build inputs retained.'} The Lab encounter is independent. Damage comparisons require matching skill, timing and enemy settings.</p>
-      {([['Life','life'], ['Mana','mana'], ['EnergyShield','energyShield']] as const).map(([name,key]) => {
-        const rows = stats.filter(row => row.name === name);
-        const value = rows.length === 1 && typeof rows[0].value === 'number' ? rows[0].value : undefined;
-        const gate = current && evaluateBuildMetricEligibility(current, 'resources.' + key);
-        const result = current?.result.resources[key].value;
-        const reason = changes.length ? 'The build changed.' : gate?.status !== 'eligible'
-          ? gate?.reasons[0] ?? 'Current inputs are incomplete.' : undefined;
-        return <p key={key}><strong>{key === 'energyShield' ? 'Energy Shield' : name}</strong>
-          {' · Original '}{value ?? 'unavailable'}{' · Companion '}
-          {reason || result == null ? 'unavailable. ' + (reason ?? 'Missing result.') : result}
-        </p>;
-      })}
-      <details><summary>All original values</summary>
-        {stats.map((row,i) => <p key={i}>{String(row.name)} · {String(row.value)}</p>)}
-      </details>
+      <p>{rows.filter(row => row.current !== undefined).length} of {stats.length} values comparable.
+        Differences are Companion minus original. Expand a stat for its inputs.</p>
+      {rows.filter(row => row.mapped).map(({ name, original, current, delta, reason, unit, breakdown }, i) =>
+        <details key={i}>
+          <summary><strong>{name}</strong> · Original {original ?? 'unavailable'}{unit} · Companion {current ?? 'unavailable'}{unit}
+            {delta !== undefined && (delta === 0 ? ' · Match' : ' · Difference ' + (delta > 0 ? '+' : '') + delta + unit)}
+          </summary>
+          {reason && <p>{reason}</p>}
+          {breakdown && <>
+            <p>{reason && 'Provisional inputs only. '}Base including flat bonuses {breakdown.base}
+              {' · Increased '}{breakdown.increased}%{' · Multiplier ×'}{Number(breakdown.more.toFixed(6))}</p>
+            {breakdown.components?.filter(part => ['class-base','level','strength','intelligence'].includes(part.id))
+              .map(part => <p key={part.id}>{part.label} · {part.value}</p>)}
+            {breakdown.contributions.map((mod, index) => <p key={index}>
+              {mod.sourceId} · {mod.kind === 'BASE' ? 'Flat' : mod.kind === 'INC' ? 'Increased' : 'More'}
+              {' '}{mod.value}{mod.kind !== 'BASE' && '%'}
+            </p>)}
+          </>}
+        </details>)}
+      {!!unmatched.length && <details><summary>Reference only · {unmatched.length}</summary>
+        {unmatched.map((row,i) => <p key={i}>{row.name} · {row.original ?? 'unavailable'} · {row.reason}</p>)}
+      </details>}
     </>}
   </details>;
 }

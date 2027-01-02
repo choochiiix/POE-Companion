@@ -227,7 +227,8 @@ test('disabled links occupy sockets without supplying facts, replacement reports
 test('full sockets, legal replacement and a forbidden state are distinct from missing evidence', () => {
   let p = setup();
   for (const gem of ['Efficiency I', 'Rapid Attacks I', 'Mana Leech']) p = add(p, gem);
-  assert.equal(checkLink(p, byName('Maim'), supports, skills.skillTypes).state, 'unverified');
+  assert.equal(checkLink(p, byName('Maim'), supports, skills.skillTypes).state, 'eligible');
+  assert.equal(checkLink(p, byName('Cold Mastery'), supports, skills.skillTypes).state, 'unverified');
   for (const gem of ['Life Leech I', 'Deep Freeze']) p = add(p, gem);
   const full = rank(p);
   assert.equal(full.actionable.length, 0);

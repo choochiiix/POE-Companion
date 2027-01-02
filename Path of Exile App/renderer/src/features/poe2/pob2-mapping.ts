@@ -1,3 +1,5 @@
+import { validatedRollSource } from './interop/roll-edit.ts';
+import type { ItemCatalogData } from './items-types.ts';
 import { sameRecord } from './interop/reimport.ts';
 import type { Build } from './platform.ts';
 import type { Poe2CalculationData } from './calculations-adapter.ts';
@@ -143,7 +145,14 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
     const gemXML = (id: unknown, level: unknown, quality: unknown, part?: unknown, enabled = true) => {
       const old = oldGems.find(g => g.getAttribute('gemId') === id);
       const attrs: Row = { ...sourceAttributes(old, ['gemId', 'level', 'quality', 'enabled', 'skillPart']), gemId: id, level, quality, enabled };
-      if (part !== undefined) attrs.skillPart = part;
+      if (part !== undefined) {
+        attrs.skillPart = part;
+        // PoB reads the two stat-set indexes independently. Keep an unchanged nil default.
+        for (const key of ['statSetIndex', 'statSetIndexCalcs']) {
+          const previous = old?.getAttribute(key);
+          if (part !== 1 || (previous && previous !== 'nil')) attrs[key] = part;
+        }
+      }
       if (old?.hasAttribute('variantId')) omissions.push(`Gem ${id} has a source variant that is not mapped to editable state.`);
       return element('Gem', attrs, Array.from(old?.children ?? []).map(serialize).join(''));
     };
@@ -199,6 +208,8 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
     if(rawLines.length&&typeof item.pobItemId==='string'&&sameRecord(originalBuild&&getEquippedItem(originalBuild,slot.key,set),item))lines.splice(0,lines.length,...rawLines);
     const id = items.length + 1;
     const originalItem = originalBuild && getEquippedItem(originalBuild, slot.key, set);
+    const editedRaw = data.items && validatedRollSource(item, data.items as ItemCatalogData);
+    if (typeof editedRaw === 'string') lines.splice(0, lines.length, ...editedRaw.split(/\r?\n/));
     const originalElement = typeof item.pobItemId === 'string' && sourceDocument &&
       [...sourceDocument.querySelectorAll('Items > Item')].find(el => el.getAttribute('id') === item.pobItemId);
     if (originalElement && originalItem && JSON.stringify(originalItem) === JSON.stringify(item)) {
@@ -206,7 +217,7 @@ export function mapPob2Build(build: Build, data: Poe2CalculationData, context: {
       clone.setAttribute('id', String(id));
       items.push(new XMLSerializer().serializeToString(clone));
     } else {
-      if(item.pobReference&&originalItem&&JSON.stringify(originalItem)!==JSON.stringify(item))omissions.push(`${slot.label} was edited; source-only item flags and unknown lines were not reintroduced.`);
+      if(!editedRaw&&item.pobReference&&originalItem&&JSON.stringify(originalItem)!==JSON.stringify(item))omissions.push(`${slot.label} was edited; source-only item flags and unknown lines were not reintroduced.`);
       items.push(element('Item', { ...sourceAttributes(originalElement || undefined, ['id']), id }, escape(lines.join('\n'))));
     }
     const nameInPob = slot.key === 'main-hand' ? 'Weapon 1' : slot.key === 'off-hand' ? 'Weapon 2' : slot.label;

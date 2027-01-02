@@ -1392,6 +1392,20 @@ function addItemSource(
           for (const pool of pools) modifiers.push({ ...makeModifier(id+':'+line+':'+pool, pool, 'INC', Number(defence[1])), scope: 'local' })
           if (pools.length) continue
         }
+        if (sourceId.endsWith(':main-hand') && pinnedBase?.itemClass === 'Warstaff' &&
+            aug.effects.length === 1 && typeof aug.id === 'string' &&
+            ['Metadata/Items/SoulCores/SoulCoreElemental', 'Metadata/Items/SoulCores/RuneSpecial6'].includes(aug.id)) {
+          const target = AUGMENT_RULES[aug.id]?.targets.find(t => t.category === 'Martial Weapon');
+          if (target?.effects[0] === text && text === 'Attacks with this Weapon Penetrate 25% Elemental Resistances') {
+            modifiers.push({ ...makeModifier(id, 'elementalPenetration', 'BASE', 25), skillKind: 'attack' });
+            continue;
+          }
+          if (target?.effects[0] === text && text === 'Gain 5% of Damage as Extra Damage of all Elements') {
+            for (const to of ['fire', 'cold', 'lightning'] as const)
+              modifiers.push({ ...makeModifier(id + ':' + to, 'damageGainAs', 'BASE', 5), gainAs: {from: 'all', to} });
+            continue;
+          }
+        }
         const parsed=parsePoe2StatLine(text,id+':'+line)
         if (aug.id === 'Metadata/Items/SoulCores/RuneSpecial24' && sourceId === 'equipment:gloves' &&
             text === 'Adds 5 to 12 Physical Damage to Attacks' && parsed.length === 1 && parsed[0].skillKind === 'attack') modifiers.push(...parsed)
@@ -1607,6 +1621,7 @@ function adaptTree(
   warnings: string[],
   weaponSet: number,
   skillContext?: SelectedSkillContext,
+  combat?: Phase33EvaluationContext['supportCombat'],
 ): void {
   const tree = record(build.tree);
   if (!tree) return;
@@ -1698,6 +1713,21 @@ function adaptTree(
       let nodeStats = lines(effectiveNode.stats).filter(text =>
         !parsePassiveGemLevelLine(text) && !isTravellersWisdomDescription(text, id));
       nodeStats = nodeStats.filter((text, lineIndex) => {
+        const conditional = /^(\d+)% increased Evasion Rating (.+)$/.exec(plainStatText(text));
+        if (conditional) {
+          const conditions = new Map<string, boolean | undefined>([
+            ['while you have Energy Shield', combat?.hasEnergyShield],
+            ["if you haven't been Hit Recently", combat?.wasHitRecently === undefined ? undefined : !combat.wasHitRecently],
+            ['if you have Hit an Enemy Recently', combat?.hitEnemyRecently],
+            ['if Energy Shield Recharge has started in the past 2 seconds', combat?.startedRechargePast2s],
+          ]);
+          if (conditions.has(conditional[2])) {
+            const on = conditions.get(conditional[2]);
+            if (on === undefined) issues.push({ effect: 'Unspecified condition: ' + plainStatText(text), domains: ['evasion'] });
+            else if (on) modifiers.push(makeModifier(nodeId + ':evasion-condition:' + lineIndex, 'evasion', 'INC', Number(conditional[1])));
+            return false;
+          }
+        }
         const runeforging = id === '15622' ? mapRuneforgingWard(text, `${nodeId}:runeforging:${lineIndex}`) : undefined;
         if (runeforging) {
           modifiers.push(...runeforging);
@@ -3552,8 +3582,22 @@ export function adaptPoe2Build(
       addSource(sources, 'skill:wind-dancer:stages', 'skill',
         [makeModifier('wind-dancer:stages', 'evasion', 'MORE', stages * 10)], []);
   }
-  const defenceRolls = transformedRolls(build, data).flatMap(row => row.effects)
-    .filter(effect => effect.id === 'hand_wraps_evasion_rating_and_energy_shield_+%_final');
+  const wraps = transformedRolls(build, data).flatMap(row => row.effects);
+  const wrapModifiers: Poe2Modifier[] = [];
+  for (const effect of wraps) {
+    if (wraps.filter(entry => entry.id === effect.id).length !== 1) continue;
+    const id = 'hand-wraps:' + effect.id;
+    if (effect.id === 'additional_base_critical_strike_chance') {
+      wrapModifiers.push(makeModifier(id, 'critChance', 'BASE', Math.round(effect.value / 10) / 10));
+    }
+    if (effect.id === 'non_skill_base_all_damage_%_to_gain_as_cold_with_attacks' ||
+        effect.id === 'non_skill_base_all_damage_%_to_gain_as_physical_with_attacks') {
+      wrapModifiers.push({ ...makeModifier(id, 'damageGainAs', 'BASE', effect.value),
+        skillKind: 'attack', gainAs: {from: 'all', to: effect.id.includes('_cold_') ? 'cold' : 'physical'} });
+    }
+  }
+  if (wrapModifiers.length) addSource(sources, 'passive:39595:attack-rolls', 'passive', wrapModifiers, []);
+  const defenceRolls = wraps.filter(effect => effect.id === 'hand_wraps_evasion_rating_and_energy_shield_+%_final');
   if (defenceRolls.length === 1) {
     const id = 'passive:39595:hand-wraps';
     addSource(sources, id, 'passive', [
@@ -3572,13 +3616,15 @@ export function adaptPoe2Build(
       if (parsed.length && (rune.kind === 'jewel' || parsed.every(m => /Resistance$/.test(m.stat)))) modifiers.push(...parsed);
       else if (/^\d+% (?:increased (?:Mana Regeneration|Energy Shield Recharge) Rate|of Physical Damage prevented Recouped as Life)$/.test(effect))
         issues.push({ effect: rune.name + ' · ' + effect, domains: ['recovery'] });
-      else if (/^Gain \d+% of Damage as Extra Cold Damage$/.test(effect))
-        issues.push({ effect: rune.name + ' · ' + effect, domains: ['offence'] });
+      else if (rune.kind === 'jewel' && /^Gain \d+% of Damage as Extra Cold Damage$/.test(effect))
+        modifiers.push({ ...makeModifier(id + ':' + index, 'damageGainAs', 'BASE', Number.parseInt(effect.slice(5), 10)),
+          gainAs: { from: 'all', to: 'cold' }, scope: 'global' });
       else unsupported.push(rune.name + ' · ' + effect);
     }
     addSource(sources, id, 'passive', modifiers, unsupported, issues);
   }
-  adaptTree(build, data, sources, warnings, activeWeaponSet, bowContext);
+  const scenario = normalizeSupportCombatContext(context?.supportCombat);
+  adaptTree(build, data, sources, warnings, activeWeaponSet, bowContext, scenario);
   const timing: SelectedComponents = { selections: [] };
   const skill = adaptSkills(build, data, sources, warnings, activeWeaponSet, timing, context);
   // Preserve each source's scope and conditions when copying additive speed.

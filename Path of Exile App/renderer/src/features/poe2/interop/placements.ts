@@ -73,7 +73,7 @@ export function placementReview(build: Build, treeData: unknown) {
         if (resolved) {
           effects = resolved.effects;
           members = resolved.members;
-          reason = hearts.includes(row) ? 'Unique limit met. Extra Cold damage and Life recoup remain unverified.' :
+          reason = hearts.includes(row) ? 'Unique limit met. Extra Cold damage applies to hits. Life recoup remains unverified.' :
             'Assigned to the active socket. Only verified effects contribute.';
         }
       }

@@ -1,6 +1,37 @@
 import { beltBases } from './belt-bases.generated.ts';
-import { pobDisplay } from './pob-rolls.ts';
+import { activateBeltItem, beltProfile } from '../../../../../calculation-engine/poe2/belt-activation.ts';
+import { knownRollTags, pobDisplay } from './pob-rolls.ts';
 import { isRecord } from '../character-model.ts';
+
+function resolveProfile(base: typeof beltBases[number], lines: string[], marker: number) {
+  const properties = lines.slice(0, marker);
+  const qualityRows = properties.filter(l => l.startsWith('Quality:'));
+  const quality = qualityRows.length ? Number(/^Quality: (\d+)$/.exec(qualityRows[0])?.[1]) : 0;
+  if (qualityRows.length > 1 || !Number.isInteger(quality) || quality < 0 || quality > 30) return;
+  const source = lines.slice(marker + 1);
+  if (!source.every(knownRollTags)) return;
+  const effects = source.map(pobDisplay);
+  if (effects.at(-1) === 'Corrupted') effects.pop();
+  const [first, second, third] = effects;
+  const unique = lines[0] === 'Rarity: UNIQUE' && !properties.some(l => l.startsWith('Variant:'));
+  const magic = lines[0] === 'Rarity: MAGIC';
+  const charm = lines[marker] === 'Implicits: 1' && effects.length === 3;
+  const flask = lines[marker] === 'Implicits: 0';
+  if (charm && unique && lines[1] === 'Breath of the Mountains' && base.name === 'Sapphire Charm' &&
+      first === 'Used when you take Cold damage from a Hit' && /^1[0-5]% reduced Charges per use$/.test(second) &&
+      third === 'Grants a Power Charge on use')
+    return beltProfile(base, quality, 'cold-hit', {reducedCost: parseInt(second, 10), grantsPowerCharge: true});
+  if (charm && magic && base.name === 'Thawing Charm' && first === 'Used when you become Frozen' &&
+      /^(2[6-9]|30)% increased Duration$/.test(second) && /^(2[3-9]|30)% increased maximum Charges$/.test(third))
+    return beltProfile(base, quality, 'frozen', {increasedDuration: parseInt(second, 10), increasedCapacity: parseInt(third, 10)});
+  if (flask && magic && base.name === 'Ultimate Life Flask' && effects.length === 3 &&
+      first === '50% reduced Amount Recovered' && second === 'Instant Recovery' && /^2[7-9]% reduced Charges per use$/.test(third))
+    return beltProfile(base, quality, 'manual', {instant: true, reducedRecovery: 50, reducedCost: parseInt(third, 10)});
+  if (flask && unique && lines[1] === "Lavianga's Spirits" && base.name === 'Gargantuan Mana Flask' &&
+      effects.length === 2 && first === 'This Flask cannot be Used but applies its Effect constantly' &&
+      /^(7[0-9]|80)% reduced Amount Recovered$/.test(second))
+    return beltProfile(base, quality, 'constant', {reducedRecovery: parseInt(second, 10)});
+}
 
 /** Source activation flags describe a scenario. Equipping a flask never implies uptime. */
 export function beltReview(row: Record<string, unknown>, equipment: unknown) {
@@ -18,6 +49,23 @@ export function beltReview(row: Record<string, unknown>, equipment: unknown) {
     belt.charmSlots >= 0 && belt.charmSlots <= 6 ? belt.charmSlots : 0;
   const disabled = row.enabled === false;
   const unavailable = row.kind === 'charm' && Number(String(row.slot).split(' ')[1]) > capacity;
+  const profile = resolveProfile(base, lines, marker);
+  if (profile && !disabled && !unavailable) {
+    const event = activateBeltItem(profile, profile.event, profile.capacity);
+    if (event.active) {
+      const trigger = {manual: 'Manual use', constant: 'Constant effect, cannot be used',
+        'cold-hit': 'Cold damage from a Hit', frozen: 'Becoming Frozen'}[profile.event];
+      const local = [
+        profile.cost ? 'One activation at full charges uses ' + profile.cost + ' of ' + profile.capacity +
+          ' charges, leaving ' + event.remaining + '.' : 'Consumes no charges.',
+        event.duration ? 'Local duration ' + event.duration + ' s.' : 'Instant recovery.',
+        ...(event.recovery ? ['Local recovery ' + event.recovery.amount + ' ' + event.recovery.pool + '.'] : []),
+        ...(event.powerChargesGranted ? ['Grants one Power Charge on activation.'] : []),
+      ];
+      return { reason: 'Assigned. ' + trigger + '. Local values exclude character and belt effects. No uptime assumed.',
+        details: [...local, ...details] };
+    }
+  }
   const reason = unavailable ? 'Inactive. Belt capacity is insufficient or unverified.' :
     disabled ? 'Disabled in the source scenario.' :
     'Assigned. Trigger, uptime and recovery interactions remain unverified.';

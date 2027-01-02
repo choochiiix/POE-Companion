@@ -367,7 +367,9 @@ export default function Character({ build, patch, active }: Props) {
         {sheet.loading && <p className="sr-only" role="status">Loading item data…</p>}
         {gearView === 'Outfit' ? <GearBoard key={lab.id + ':' + board.set} board={board}
           build={build} sheet={sheet} onPick={setSelectedSlot}
-          onRemove={removeEquipment} active={active}/>
+          onRemove={removeEquipment} active={active} onRoll={(slot, item) => {
+            if (active && build === lab.build) patch(equipmentPatch(build, slot, board.set, item));
+          }}/>
           : <div className="poe2-equipment-grid" data-filled={EQUIPMENT_SLOTS.some(slot => getEquippedItem(build, slot.key, identity.weaponSet))}>
           {EQUIPMENT_SLOTS.map(slot => {
             const item = getEquippedItem(build, slot.key, identity.weaponSet);

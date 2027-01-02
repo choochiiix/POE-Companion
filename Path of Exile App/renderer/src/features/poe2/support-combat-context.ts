@@ -17,6 +17,10 @@ export interface SupportCombatContext {
   secondsSinceLastSupportedCritical?: number;
   comboBeforeUse?: number;
   windDancerStacks?: number;
+  hasEnergyShield?: boolean;
+  wasHitRecently?: boolean;
+  hitEnemyRecently?: boolean;
+  startedRechargePast2s?: boolean;
   critRecently?: boolean;
   nearbyEnemies?: number;
   nearbyRareOrUniqueEnemies?: number;
@@ -69,6 +73,10 @@ export interface Phase33EvaluationContext {
 export const supportContextConditions = [
   ['usedManaFlaskInPast8Seconds', 'Mana Flask used in the past 8 seconds'],
   ['consumedPowerCharge', 'Power Charge consumed on this use'],
+  ['hasEnergyShield', 'Player currently has Energy Shield'],
+  ['wasHitRecently', 'Player was Hit Recently'],
+  ['hitEnemyRecently', 'Player Hit an enemy Recently'],
+  ['startedRechargePast2s', 'Energy Shield Recharge started in the past 2 seconds'],
   ['critRecently', 'Player dealt a Critical Hit Recently'],
   ['usePowerCharges', 'Use Power Charges (scenario preference only)'],
   ['enemyBlinded', 'Enemy blinded'],

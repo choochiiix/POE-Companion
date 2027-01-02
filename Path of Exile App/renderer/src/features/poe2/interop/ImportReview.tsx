@@ -57,7 +57,10 @@ function RecordRows({rows,skill,gems,showSame}:{rows:Row[];skill:boolean;gems:Ma
             typeof link.level === 'number' && 'Level ' + link.level,
             typeof link.quality === 'number' && link.quality + '% quality',
             link.corrupted === true && 'Corrupted', link.enabled === false && 'Disabled',
-            link.verified === false && 'Unverified link · effects withheld'].filter(Boolean).join(' · ')}</p>;
+            Array.isArray(link.eligibleGrants) && link.eligibleGrants.length
+              ? 'Applies to ' + link.eligibleGrants.map(g => String(g).replaceAll('_', ' ')).join(', ') +
+                (link.verified === false ? ' · inactive on selected grant' : '')
+              : link.verified === false && 'Unverified link · effects withheld'].filter(Boolean).join(' · ')}</p>;
         })}
       </div>}
       {!skill && row.after && isRecord(row.after.pobReference) && <div className="import-review-rolls">

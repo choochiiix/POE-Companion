@@ -5,11 +5,13 @@ import type {ItemCatalogData} from '../items-types.ts'
 import type {Build} from '../platform.ts'
 import type {SkillGem,SkillsSnapshot} from '../skills-types.ts'
 import type {Poe2CharacterData} from '../character-model.ts'
+import {resolveSkillSelection} from '../skills-selection.ts'
+import {grantLinks} from './grant-links.ts'
 import {supportAssessment} from '../skills-model.ts'
 import type {Poe2CalculationData} from '../calculations-adapter.ts'
 import {encounterKeys,validEncounterValue,type ImportedEncounter} from './encounter.ts'
 import {mappingReport,mappingStatusFor} from './report.ts'
-import {ascendancyId,indexTree,rootsFor,pruneDisconnected,treeSnapshotIssues} from '../tree-model.ts'
+import {ascendancyId,allowedForBuild,countPoints,indexTree,rootsFor,pruneDisconnected,treeSnapshotIssues} from '../tree-model.ts'
 import type {Poe2TreeData,TreeSnapshot,WeaponSetId} from '../tree-types.ts'
 
 type NodeRef={id:string,sourceId?:string,isGenericAttribute?:boolean,isMastery?:boolean,type?:string,group?:string,variantEffects?:{effectId:number}[]}
@@ -134,6 +136,10 @@ export async function encodeCode(xml:string){
 /** Validate a PoB selection against both the pinned interchange card and game grant. */
 export function matchesPrimaryGrant(element: Pick<Element,'getAttribute'>, gem: SkillGem) {
  const variant=element.getAttribute('variantId'),grant=element.getAttribute('skillId')
+ if(gem.skillDefinitions.some(definition=>definition.sourceGrantId)){
+  const selection=resolveSkillSelection(gem,{variant,grant})
+  return selection.state==='resolved'&&selection.grantId===gem.grantIds[0]
+ }
  if(variant===null&&grant===null)return true
  const primary=gem.grantIds[0]
  if(!primary||grant!==primary)return false
@@ -237,12 +243,12 @@ export function importPob(xml:string,data:Poe2CalculationData){
    if(key){nodeWeaponSets[key]??=[];if(!nodeWeaponSets[key].includes(set))nodeWeaponSets[key].push(set);else nodeNote(sourceId)('Duplicate weapon set assignment '+set)}}
   }
   const masteryRaw=activeSpec.getAttribute('masteryEffects')??''
-  if(masteryRaw.trim()&&!/^\{\d+,\d+\}(?:,\{\d+,\d+\})*$/.test(masteryRaw.trim())){note('Malformed mastery selections');unresolvedTree=true}
+  if(masteryRaw.trim()&&!/^\{\d+,\d+\}(?:,\{\d+,\d+\})*$/.test(masteryRaw.trim())){note('Malformed mastery selections')}
   for(const match of masteryRaw.matchAll(/\{(\d+),(\d+)\}/g)){
    const nodeId=sourceToNode.get(match[1]!),node=nodeId?nodes[nodeId]:undefined
    const masteryNode=node as {isMastery?:boolean,type?:string,links?:string[]}|undefined
    const hasAllocatedCluster=masteryNode?.links?.some(id=>allocated.includes(id))===true
-   if(!nodeId||!masteryNode?.isMastery||!hasAllocatedCluster||masterySelections[nodeId]!==undefined){note('Unknown, duplicate, or disconnected mastery '+match[1]);unresolvedTree=true;continue}
+   if(!nodeId||!masteryNode?.isMastery||!hasAllocatedCluster||masterySelections[nodeId]!==undefined){note('Unknown, duplicate, or disconnected mastery '+match[1]);continue}
    masterySelections[nodeId]=match[2]!
   }
   const overrides=activeSpec.querySelector(':scope > Overrides'),attributeOverride=overrides?.querySelector(':scope > AttributeOverride')
@@ -282,7 +288,26 @@ export function importPob(xml:string,data:Poe2CalculationData){
   if(unsupportedSpecChildren.length)note('Additional tree choices or jewel data remain source-only.')
   const treeData=data.tree as Poe2TreeData
   const indexed=indexTree(treeData,className!,undefined,ascendancy)
-  const roots=rootsFor(treeData,className!,ascendancy)
+  const expectedRoots=rootsFor(treeData,className!,ascendancy)
+  const classRoot=treeData.classStartNodeIds[className!]
+  const selectedAscendancy=ascendancyId(treeData,className!,ascendancy)
+  const ascendancyRoot=selectedAscendancy?treeData.ascendancyStartNodeIds[selectedAscendancy==='Witch3b'?'Witch3':selectedAscendancy]:undefined
+  const roots=expectedRoots.filter(id=>indexed.has(id))
+  if(!classRoot||!indexed.has(classRoot)){
+   note('Missing class root; passive allocations are retained for review.')
+   for(const key of allocated)if(!indexed.get(key)?.ascendancyId)withheld.add(key)
+  }
+  if(selectedAscendancy&&(!ascendancyRoot||!indexed.has(ascendancyRoot))){
+   note('Missing ascendancy root; ascendancy allocations are retained for review.')
+   for(const key of allocated)if(indexed.get(key)?.ascendancyId)withheld.add(key)
+  }
+  for(const key of allocated){
+   const node=indexed.get(key)
+   if(!node||!allowedForBuild(node,cls.treeIndex,selectedAscendancy)){
+    withheld.add(key)
+    nodeNote(allocatedSource.get(key)??key)('Passive is outside the selected class or ascendancy.')
+   }
+  }
   const connected=pruneDisconnected(indexed,roots,new Set(allocated.filter(id=>!withheld.has(id))),nodeWeaponSets as Record<string,WeaponSetId[]>)
   for(const key of [...allocated]){
    if(connected.has(key))continue
@@ -301,7 +326,9 @@ export function importPob(xml:string,data:Poe2CalculationData){
    }
   }
   const check:TreeSnapshot={className:className!,ascendancy,allocatedNodeIds:allocated,nodeWeaponSets:nodeWeaponSets as Record<string,WeaponSetId[]>,attributeSelections:{},variantSelections:{},masterySelections:{},passivePointBudget:0,ascendancyPointBudget:0,weaponSetPointBudgets:{'1':0,'2':0,'3':0}}
-  const {errors:problems}=treeSnapshotIssues(check,indexed,roots,cls.treeIndex,ascendancyId(treeData,className!,ascendancy))
+  const totals=countPoints(indexed,roots,check,1)
+  diagnostics('tree','Spec/'+activeSpecIndex+'/budget',false)(`Tree point budgets are unverified; recovered spend: ${totals.passive} passive, ${totals.ascendancy} ascendancy, and ${totals.weapon1}/${totals.weapon2}/${totals.weapon3} weapon-set points.`)
+  const {errors:problems}=treeSnapshotIssues(check,indexed,roots,cls.treeIndex,selectedAscendancy)
   if(problems.length){unresolvedTree=true;note(...problems.map(problem=>'Tree: '+problem))}
  }
  const gemState=(el:Element)=>{
@@ -326,23 +353,47 @@ export function importPob(xml:string,data:Poe2CalculationData){
  const id=main?.getAttribute('gemId')??''
  const active=gems.get(id)
  if(supports.some(gem=>gems.get(gem.getAttribute('gemId')??'')?.kind==='active')){note('Skill group '+group+' contains multiple active gems and remains source-only');continue}
- if(main&&ambiguousComponent(main)){note(id+' has an unsupported component or instance count and remains source-only');continue}
+ if(main?.hasAttribute('count')&&main.getAttribute('count')!=='1'){note(id+' has an unsupported instance count and remains source-only');continue}
  if(active&&!matchesPrimaryGrant(main,active)){note(id+' active gem variant remains source-only');continue}
  const lvl=Number(main?.getAttribute('level')),quality=Number(main?.getAttribute('quality')??0)
  if(!active||active.kind!=='active'||!uint(lvl)||!lvl||lvl>(active.maxLevel??40)||!uint(quality)||quality>active.maxQuality){note(id||'Missing gem ID');continue}
+ const selectionEvidence=resolveSkillSelection(active,{variant:main.getAttribute('variantId'),grant:main.getAttribute('skillId')})
+ const indexes=[main.getAttribute('statSetIndex'),main.getAttribute('statSetIndexCalcs'),
+  main.getAttribute('skillPart'),skill.getAttribute('skillPart')].filter((v):v is string=>v!==null&&v!=='nil')
+ const part=Number(indexes[0]??1)
+ const grant=selectionEvidence.state==='resolved'?active.skillDefinitions.find(d=>d.id===selectionEvidence.definitionId):undefined
+ if(indexes.some(value=>!/^[1-9]\d*$/.test(value)||Number(value)!==part)||part>100||
+    (part!==1&&!grant?.statSets?.[part-1])){
+  note(id+' has an ambiguous or unsupported component and remains source-only');continue
+ }
+ const enabledLinks=supports.filter(s=>s.getAttribute('enabled')!=='false')
+ const links=enabledLinks.flatMap(s=>{
+  const instanceId=s.getAttribute('gemId')??'',gem=gems.get(instanceId)
+  const level=Number(s.getAttribute('level')),quality=Number(s.getAttribute('quality')??0)
+  if(!gem||gem.kind!=='support'||!matchesPrimaryGrant(s,gem)||ambiguousComponent(s)||
+    !uint(level)||!level||level>(gem.maxLevel??40)||!uint(quality)||quality>gem.maxQuality)return []
+  return [{instanceId,gem,level,quality}]
+ })
+ const resolved=selectionEvidence.state==='resolved'&&links.length===enabledLinks.length
+  ?grantLinks(active,links,skillTypes):undefined
  const ids:string[]=[]
- const supportMetadata:Record<string,{level?:number,quality?:number,enabled?:boolean,verified?:boolean}>={}
+ const supportMetadata:Record<string,{level?:number,quality?:number,enabled?:boolean,verified?:boolean,eligibleGrants?:string[]}>={}
  for(const s of supports){
  const key=s.getAttribute('gemId')??'',gem=gems.get(key)
  if(!gem||gem.kind!=='support'||ids.includes(key))note(key||'Unknown support')
  else {
   ids.push(key)
-  const meta:{level?:number,quality?:number,enabled?:boolean,verified?:boolean}={}
+  const meta:typeof supportMetadata[string]={}
   const assessment=supportAssessment(active,gem,skillTypes)
   const verifiedGrant=matchesPrimaryGrant(s,gem)&&!ambiguousComponent(s)
-  if(!verifiedGrant||!['eligible','recommended'].includes(assessment.state)){
+  const grants=resolved?.get(key)
+  if(grants&&active.skillDefinitions.length>1)meta.eligibleGrants=grants
+  const groupVerified=!!grant&&grants?.includes(grant.id)&&s.getAttribute('enabled')!=='false'
+  if(!verifiedGrant||(!groupVerified&&!['eligible','recommended'].includes(assessment.state))){
    meta.verified=false
-   note(active.name+' / '+gem.name+' retained without effects. '+(verifiedGrant?assessment.message:'Variant or granted skill does not match the pinned definition.'))
+   if(grants?.length)diagnostics('skills','Skill/'+group+'/Support/'+ids.length,false,'pob-'+group)(
+    active.name+' / '+gem.name+' applies only to a secondary grant. No effect on the selected grant.')
+   else note(active.name+' / '+gem.name+' retained without effects. '+(verifiedGrant?assessment.message:'Variant or granted skill does not match the pinned definition.'))
   }
   for(const field of ['level','quality'] as const){const raw=s.getAttribute(field);if(raw!==null){const value=Number(raw);if(raw.trim()&&uint(value)&&(field==='quality'||value>0)){
     meta[field]=value
@@ -352,16 +403,13 @@ export function importPob(xml:string,data:Poe2CalculationData){
   supportMetadata[key]={...meta,...gemState(s)}
  }
  }
- const part=Number(main.getAttribute('skillPart')??skill.getAttribute('skillPart')??1)
- if(!Number.isInteger(part)||part<1||part>100){note(id+' has an invalid skill part and remains source-only');continue}
- if(part!==1)note(id+' part '+part+' is stored only')
  const selection=skill.getAttribute('mainActiveSkill')
  const primarySelected=main.getAttribute('skillId')===active.grantIds[0]
  if(selection!==null&&selection!=='1'&&!(selection==='nil'&&primarySelected)){note(id+' granted skill selection remains source-only');continue}
  if(skill.getAttribute('set3')==='true')diagnostics('skills','Skill/'+group+'/set3',false,'pob-'+group)('Inactive SkillSet 3 assignment preserved for group '+group+'.')
  const assignments=[1,2].filter(n=>skill.getAttribute('set'+n)==='true'||(n===1&&!skill.hasAttribute('set1')))
  if(!assignments.length)note(id+' has no supported weapon set')
- if(assignments.length){retainedSupports+=ids.length;verifiedLinks+=ids.filter(id=>supportMetadata[id].verified!==false).length}
+ if(assignments.length){retainedSupports+=ids.length;verifiedLinks+=ids.filter(id=>supportMetadata[id].verified!==false||supportMetadata[id].eligibleGrants?.length).length}
  for(const weaponSet of assignments)rows.push({groupId:'pob-'+group+'-'+weaponSet,skillId:id,...gemState(main),...(skill.getAttribute('set3')==='true'?{sourceWeaponSets:[...assignments,3]}:{}),name:active.name,level:lvl,quality,supports:ids,supportMetadata,enabled:main.getAttribute('enabled')!=='false'&&skill.getAttribute('enabled')!=='false',selected:group===Number(identity.getAttribute('mainSocketGroup')??1),weaponSet,skillPart:part})
  }
  if(group&&(!Number.isInteger(mainGroup)||mainGroup<1||mainGroup>group))diagnostics('skills','Build/mainSocketGroup',true)('Selected main skill group is invalid and was not selected.')
@@ -494,7 +542,7 @@ export function importPob(xml:string,data:Poe2CalculationData){
  }
  const coverage=Object.entries(counts).filter(([,count])=>count.mapped>0).map(([domain,count])=>({domain,path:`/${domain}/coverage`,status:'mapped' as const,message:`${count.mapped} of ${count.total} records mapped.`}))
  const report=mappingReport([...coverage,...issues],counts)
- return {name:'PoB2 · '+className,build:{...gear,pobSource:{...(referenceStats.length?{referenceStats}:{}),...(placements.length?{placements}:{}),...(pendingNodes.length?{pendingNodes,pendingVariants}:{}),xml:xml.match(/[\s\S]{1,400000}/g),omissions,report},className,ascendancy,level,poe2Skills:rows,...(Object.keys(importedEncounter).length?{importedEncounter}:{}),...(tree?{tree}:{})},omissions,report,unequippedItems,configurations,activeConfigId:config?.getAttribute('activeConfigSet')??'1'}
+ return {name:'PoB2 · '+className,build:{...gear,pobSource:{...(referenceStats.length?{referenceStats}:{}),...(placements.length?{placements}:{}),...(pendingNodes.length?{pendingNodes}:{}),...(pendingVariants.length?{pendingVariants}:{}),xml:xml.match(/[\s\S]{1,400000}/g),omissions,report},className,ascendancy,level,poe2Skills:rows,...(Object.keys(importedEncounter).length?{importedEncounter}:{}),...(tree?{tree}:{})},omissions,report,unequippedItems,configurations,activeConfigId:config?.getAttribute('activeConfigSet')??'1'}
 }
 export function importPlan(raw:string,data:Poe2CalculationData,chosen:string){
  const plan=readPlan(raw)

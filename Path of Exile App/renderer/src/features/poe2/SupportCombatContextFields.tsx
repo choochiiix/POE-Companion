@@ -9,7 +9,7 @@ export function SupportCombatContextFields({ value, onChange }: {
   const context = normalizeSupportCombatContext(value);
   return <details className="poe2-calc-breakdown">
     <summary>Conditional support context</summary>
-    <p>Specify the state for the selected skill and target. Unknown states remain unresolved.</p>
+    <p>Specify the state of the player, skill and target. Unknown states remain unresolved.</p>
     <div className="poe2-calc-scenario">
       {supportContextConditions.map(([key, label]) => <label key={key}>{label}
         <SpringSelect value={context[key] === undefined ? 'unknown' : context[key] ? 'yes' : 'no'}

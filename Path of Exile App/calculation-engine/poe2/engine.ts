@@ -245,7 +245,7 @@ function assertModifier(source: Poe2ModifierSource, modifier: Poe2Modifier): voi
   if (modifier.skillKind !== undefined &&
       (!['attack', 'spell'].includes(modifier.skillKind) ||
        !['damage', 'attackDamage', 'spellDamage', 'elementalDamage', 'attackSpeed', 'castSpeed',
-         'actionSpeed', 'critChance', 'critMultiplier', 'accuracy',
+         'actionSpeed', 'critChance', 'critMultiplier', 'accuracy', 'damageGainAs', 'elementalPenetration',
          ...poe2DamageTypes.map(type => `${type}Damage`)].includes(modifier.stat))) {
     throw new TypeError(`Invalid skill-kind scope in source ${source.id}`);
   }
