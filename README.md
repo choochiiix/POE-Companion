@@ -1,44 +1,27 @@
-# POE Companion
+<img width="100%" src=".github/assets/banner.png" alt="POE Companion — Path of Exile 2">
+<p align="center"><strong>A local-first build planner for Path of Exile 2</strong><br>Plan your passives, compare gear and try a craft before spending currency in game.</p>
 
-POE Companion is a local-first workspace for Path of Exile 2 builds, crafting, passive trees,
-skills, item reference and market tools. It uses a React frontend, a local Node server and offline
-data. Your builds and notes stay local. Market sync is optional.
+<a href=".github/assets/screenshots/start.png"><img width="100%" src=".github/assets/screenshots/start.png" alt="Monk starter with Falling Thunder and a Wrapped Quarterstaff"></a>
+<p align="center"><strong>Build Studio</strong> · Pick a class and a starting skill. Preview the weapon and gem you’ll take into your first fight.</p>
 
-Start with the [desktop workspace guide](Path%20of%20Exile%20App/docs/INNOVATION-LAB.md)
-for Build Studio, linked Notes, Canvas, crafting experiments and build guides.
-The guide includes a Spark walkthrough and keyboard shortcuts.
+<h2>Explore the tools</h2>
+<table>
+<tr>
+<td width="50%" valign="top"><a href=".github/assets/screenshots/skills.png"><img width="100%" src=".github/assets/screenshots/skills.png" alt="Falling Thunder with compatible support gems"></a><br><strong>Skills</strong><br>Check a gem’s requirements and see which supports can link to it.</td>
+<td width="50%" valign="top"><a href=".github/assets/screenshots/tree.png"><img width="100%" src=".github/assets/screenshots/tree.png" alt="Passive tree overview with class starting points"></a><br><strong>Passive tree</strong><br>Search for a stat and trace a path from your class to the node you want.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href=".github/assets/screenshots/items.png"><img width="100%" src=".github/assets/screenshots/items.png" alt="Astramentis and its attribute modifiers in the unique item catalog"></a><br><strong>Item library</strong><br>Browse uniques by slot and preview a swap against your current gear.</td>
+<td width="50%" valign="top"><a href=".github/assets/screenshots/crafting.png"><img width="100%" src=".github/assets/screenshots/crafting.png" alt="Rawhide Belt with Preserved Collarbone selected"></a><br><strong>Crafting Workshop</strong><br>Try a material on a base, inspect the modifiers and undo a roll to explore another outcome.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href=".github/assets/screenshots/theory.png"><img width="100%" src=".github/assets/screenshots/theory.png" alt="Fireball sandbox with support options and a damage chart"></a><br><strong>Theorycrafting</strong><br>Test a support in the sandbox and compare its effect before changing your build.</td>
+<td width="50%" valign="top"><a href=".github/assets/screenshots/compendium.png"><img width="100%" src=".github/assets/screenshots/compendium.png" alt="Ignite entry with duration, damage and related terms"></a><br><strong>Compendium</strong><br>Look up a mechanic like Ignite, then follow related terms to see how they interact.</td>
+</tr>
+</table>
 
-The app and contributor instructions are in [`Path of Exile App/`](Path%20of%20Exile%20App/README.md).
-See the [PoE2 project roadmap](POE2-PROJECT-ROADMAP.md) for calculation milestones and current
-readiness. Dated implementation and validation records remain in the app documentation.
+<h2>Run locally</h2>
+<p>With Node.js 22.18+ and dependencies installed, run <code>npm start</code> in <code>Path of Exile App/</code> and open <a href="http://127.0.0.1:4317/">127.0.0.1:4317</a>. Keep using that address to access your browser saves.</p>
+<p><a href="Path%20of%20Exile%20App/README.md">Setup guide</a> · <a href="Path%20of%20Exile%20App/START-HERE.md">Player guide</a> · <a href="POE2-PROJECT-ROADMAP.md">Roadmap</a></p>
 
-Start it with `Path of Exile App/Start Crafting.cmd` or `npm start` from that folder, then open
-**http://127.0.0.1:4317/**. Keep using this origin for existing browser saves.
-
-Before making changes, read the app [README](Path%20of%20Exile%20App/README.md),
-[start guide](Path%20of%20Exile%20App/START-HERE.md) and
-[current handoff](Path%20of%20Exile%20App/docs/HANDOFF.md). Do not commit or push unless the user
-asks.
-
-## Windows worktrees
-
-On the E: drive, open the folder for the task in T3 Code. Each folder has its own checked-out
-files and branch. Run `git worktree list` from any of them to see the current paths and branches.
-
-| Workspace | Folder | Branch |
-| --- | --- | --- |
-| Primary | `E:\GitHub\POE Companion` | Run `git branch --show-current` to check |
-| Frontend | `E:\GitHub\Worktrees\POE Companion\Frontend` | `team/frontend` |
-| Backend | `E:\GitHub\Worktrees\POE Companion\Backend` | `team/backend` |
-| Experimental | `E:\GitHub\Worktrees\POE Companion\Experimental` | `team/experimental` |
-
-Run app commands inside `Path of Exile App` in the chosen folder. For example, to check the
-Frontend branch in PowerShell, run
-
-```powershell
-Set-Location -LiteralPath 'E:\GitHub\Worktrees\POE Companion\Frontend\Path of Exile App'
-git status --short --branch
-```
-
-Uncommitted edits stay in the folder where you make them. Updating `main` leaves the three
-team branches at their own commits until you bring the changes into each branch.
+<sub>Unofficial fan project in development. Calculation coverage varies by mechanic. Market sync is optional.</sub>

@@ -40,7 +40,7 @@ Latest full regression after this addition: **86 Node tests passed**, zero failu
 
 ## Workspace and runtime
 
-At the time of this handoff, the app was a standalone folder without a Git repository. See the [current Windows worktrees](../../../README.md#windows-worktrees) for today's checkout paths.
+At the time of this handoff, the app was a standalone folder without a Git repository. See the [current setup guide](../../README.md#run) for checkout instructions.
 
 The app runs with Node 22.18+ at http://127.0.0.1:4317/ (`npm start`, `Start Crafting.cmd`, or `node crafting-ui/server.mjs`). The server was restarted with current routes. Do not reload an active crafting session casually. Browser saves differ between localhost and 127.0.0.1.
 
