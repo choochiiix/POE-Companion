@@ -8,7 +8,7 @@ import { SpringSelect } from '@/components/ui/spring-select';
 import { Artwork } from '../Artwork';
 import { ItemCard } from '../ItemCard';
 import { ItemLoading, useItemDataDemand, useItems } from '../ItemWorkspace';
-import { EQUIPMENT_SLOTS, getEquippedItem, isRecord, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
+import { EQUIPMENT_SLOTS, getEquippedItem, isRecord, type Poe2CharacterClass, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model';
 import { replacementPatch } from '../decisions/compare';
 import { itemProperties, itemRequirements } from '../item-card-model';
 import { createDraft, type ExactDraft } from '../item-editor/item-bridge';
@@ -25,6 +25,7 @@ type Props = {
   slot: Poe2EquipmentSlot;
   set: 1 | 2 | 3;
   level: number;
+  characterClass?: Poe2CharacterClass;
   requirements: (item: Poe2ItemRecord) => string[];
   equip: (item: Poe2ItemRecord) => void;
 };
@@ -100,8 +101,10 @@ export function EquipmentPicker(context: Props) {
   const bow = getEquippedItem(build, 'main-hand', set)?.itemClass === 'Bow';
   const vault = useItemVault();
   const workshop = useWorkshopEquipment();
-  const rows = useMemo(() => catalog && sourceRows(slot, catalog.bases, catalog.uniques, workshop, vault.entries, bow),
-    [catalog, slot, workshop, vault.entries, bow]);
+  const starterClass = !equipped && level === 1 && slot === 'main-hand' && !getEquippedItem(build, 'off-hand', set)
+    ? context.characterClass : undefined;
+  const rows = useMemo(() => catalog && sourceRows(slot, catalog.bases, catalog.uniques, workshop, vault.entries, bow, starterClass),
+    [catalog, slot, workshop, vault.entries, bow, starterClass]);
   const currentDraft = useMemo(() => data && editableDesign(data, equipped), [data, equipped]);
   const [baseId, selectBase] = useState(equipped?.baseId);
   const [importId, selectImport] = useState<string>();
@@ -270,7 +273,9 @@ export function EquipmentPicker(context: Props) {
                   {source === 'Vault' && saved.get(row.id)?.favorite &&
                     <Star size={13} aria-label="Favorite" fill="currentColor"/>}
                   {row.name}
-                </strong><small>{row.detail}</small></span>
+                </strong><small>{row.detail}</small>
+                  {row.starterClass && <small className="ep-starter"><Star size={12} fill="currentColor" aria-hidden/>{row.starterClass} starter</small>}
+                </span>
                 <small data-high={row.level > level}>{row.reason ? <CircleAlert size={15} aria-label={row.reason}/> :
                   typeof row.item?.itemLevel === 'number' ? <>
                     <span>iLvl {row.item.itemLevel}</span>

@@ -45,6 +45,11 @@ try {
     await dialog.getByRole('button', { name: source, exact: true }).click();
   };
   await page.goto(origin + '/#character');
+  await slot('main-hand').click();
+  await dialog.locator('.ep-row[aria-pressed=true] .ep-starter').filter({ hasText: 'Warrior starter' }).waitFor();
+  assert.equal(await dialog.locator('.ep-hero h3').innerText(), 'Felled Greatclub');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
   await slot('off-hand').click();
   await choose('Ethereal Blade');
   assert.ok(await dialog.locator('.ep-customize').isDisabled(), 'Base with no verified modifiers');

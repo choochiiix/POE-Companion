@@ -92,6 +92,14 @@
 .ep-row small, .ep-family small {
   display: block; color: var(--text-muted); font-size: .91rem; line-height: 1.4;
 }
+.ep-row > span > small.ep-starter {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--brass);
+  font-size: var(--text-xs);
+  margin-top: 3px;
+}
 .ep-row > small { font-size: .88rem; text-align: right; }
 .ep-row > small span { display: block; }
 .ep-row small[data-high=true] { color: var(--brass); }

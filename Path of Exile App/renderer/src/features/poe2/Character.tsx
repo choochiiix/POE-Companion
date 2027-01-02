@@ -448,7 +448,7 @@ export default function Character({ build, patch, active }: Props) {
           pickerOrigin.current = null;
         }}>
           {selectedSlot && <EquipmentPicker slot={selectedSlot} build={build} set={board.set}
-            level={identity.level} equip={chooseEquipment}
+            level={identity.level} characterClass={currentClass} equip={chooseEquipment}
             requirements={item => requirementWarnings(item, selectedSlot, true)} />}
         </DialogContent>
       </Dialog>

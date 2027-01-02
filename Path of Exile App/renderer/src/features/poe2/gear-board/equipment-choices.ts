@@ -1,8 +1,9 @@
-import { itemEligibleForSlot, isRecord, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model.ts';
+import { itemEligibleForSlot, isRecord, type Poe2CharacterClass, type Poe2EquipmentSlot, type Poe2ItemRecord } from '../character-model.ts';
 import { exactVaultItem } from '../decisions/exact.ts';
 import type { ItemData, VaultEntry } from '../item-vault/model.ts';
 import { equipmentBlock } from '../item-vault/equipment-block.ts';
 import { makeItemInstance, selectedVariant } from '../items-model.ts';
+import { classStarterWeapon } from '../studio/model.ts';
 import { itemProperties } from '../item-card-model.ts';
 import type { ItemRecord } from '../items-types.ts';
 import { readableMechanicText } from '../mechanics-model.ts';
@@ -19,6 +20,7 @@ export type Choice = {
   record?: ItemRecord;
   item?: Poe2ItemRecord;
   reason?: string;
+  starterClass?: string;
 };
 
 const statLabels: Record<string, string> = {
@@ -35,23 +37,32 @@ export function baseDetail(base: ItemRecord) {
 
 export function sourceRows(
   slot: Poe2EquipmentSlot, bases: readonly ItemRecord[], uniques: readonly ItemRecord[],
-  workshop: readonly WorkshopEquipment[], vault: readonly VaultEntry[], bow: boolean,
+  workshop: readonly WorkshopEquipment[], vault: readonly VaultEntry[], bow: boolean, starterClass?: Poe2CharacterClass,
 ): Record<Source, Choice[]> {
   const position = slot === 'ring-three' ? 'ring-two' : slot;
   const allowed = (row: ItemRecord) => row.allowedSlots.includes(position);
+  const starter = slot === 'main-hand' && starterClass ? classStarterWeapon(starterClass, bases) : undefined;
   const priority = (row: ItemRecord) => {
+    if (slot === 'main-hand') {
+      if (row === starter) return -1;
+      // Preserve the full catalog, but keep Heist tools behind player weapons.
+      if (row.itemClass.startsWith('HeistEquipment')) return 1;
+    }
     if (slot !== 'off-hand') return 0;
     if (row.itemClass === 'Quiver') return bow ? -1 : 2;
     return row.allowedSlots.includes('main-hand') ? 1 : 0;
   };
+  const level = (item: ItemRecord) => slot === 'main-hand' ? Math.max(1, item.requirements.level) : item.requirements.level;
   const normal = bases.filter(allowed).sort((a, b) =>
-    priority(a) - priority(b) || a.requirements.level - b.requirements.level ||
+    priority(a) - priority(b) || level(a) - level(b) ||
+    (slot === 'main-hand' ? (a.dropLevel ?? Infinity) - (b.dropLevel ?? Infinity) : 0) ||
     Number(!a.icon) - Number(!b.icon));
   const byId = new Map(normal.map(base => [base.id, base]));
   return {
     Bases: normal.map(base => ({
       id: base.id, name: base.name, base, record: base, icon: base.icon,
       level: base.requirements.level, detail: baseDetail(base),
+      starterClass: base === starter ? starterClass?.name : undefined,
     })),
     Uniques: uniques.filter(allowed).flatMap(record => {
       const base = record.baseId ? byId.get(record.baseId) : undefined;
